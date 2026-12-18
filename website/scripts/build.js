@@ -445,7 +445,10 @@ function buildAll() {
         "<style>:root:not(.dark){color-scheme:light}:root.dark{color-scheme:dark}</style>";
       fs.writeFileSync(
         path.join(demoOutput, asset),
-        demo.replace("<title>", theme + "<title>"),
+        demo.replace(
+          "<title>",
+          `<link rel="icon" type="image/svg+xml" href="${BASE_PATH}assets/favicon.svg" />${theme}<title>`,
+        ),
       );
     } else {
       fs.copyFileSync(
