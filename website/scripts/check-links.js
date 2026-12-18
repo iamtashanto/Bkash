@@ -72,8 +72,10 @@ for (const filePath of htmlFiles) {
 
     // Internal link: must either match BASE_PATH or be relative
     let relativeTarget = target;
+    let baseDirectory = path.dirname(filePath);
     if (target.startsWith(BASE_PATH)) {
       relativeTarget = target.slice(BASE_PATH.length);
+      baseDirectory = distDir;
     } else if (target.startsWith('/')) {
       console.warn(`   ⚠️ Warning in ${relativeFile}: Absolute link "${target}" does not use BASE_PATH "${BASE_PATH}"`);
       errors++;
@@ -89,7 +91,7 @@ for (const filePath of htmlFiles) {
     }
 
     // Check if target file or directory index.html exists
-    let resolved = path.join(distDir, relativeTarget);
+    let resolved = path.join(baseDirectory, relativeTarget);
     if (fs.existsSync(resolved) && fs.statSync(resolved).isDirectory()) {
       resolved = path.join(resolved, 'index.html');
     }

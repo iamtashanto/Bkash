@@ -63,7 +63,9 @@ jobs:
         run: pnpm run test
 
       - name: Check payment bridge HTTP contract
-        run: node --test packages/bkash-server/bridge/test-http.mjs
+        run: |
+          node --test packages/bkash-server/bridge/test-http.mjs
+          node packages/bkash-server/demo/test-runtime.mjs
 
       - name: Packaging Lint (publint)
         run: |

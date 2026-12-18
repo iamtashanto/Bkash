@@ -1,0 +1,94 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  --accent: #4c36c9;
+  --accent-hover: #382797;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: light-dark(#f4f4f9, #15151b);
+  color: light-dark(#211f2b, #f5f3ff);
+}
+main {
+  width: min(92%, 38rem);
+  margin: clamp(2rem, 10vh, 6rem) auto;
+  padding: clamp(1.3rem, 5vw, 2.75rem);
+  background: light-dark(#fff, #24232c);
+  border: 1px solid light-dark(#dedce8, #454354);
+  border-radius: 1rem;
+}
+h1 {
+  margin: 0.8em 0 0.4em;
+  line-height: 1.1;
+}
+p {
+  line-height: 1.55;
+}
+a {
+  color: light-dark(#4030aa, #c7bcff);
+  text-underline-offset: 0.2em;
+}
+form,
+section {
+  margin-top: 1.6rem;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+input,
+button {
+  font: inherit;
+  border-radius: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.8rem;
+}
+input {
+  width: min(100%, 13rem);
+  border: 1px solid light-dark(#706e81, #a19bab);
+  margin: 0 0.4rem 0.6rem 0;
+}
+button {
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+button:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid light-dark(#3b308b, #c7bcff);
+  outline-offset: 3px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.actions button:not(:first-child) {
+  background: transparent;
+  color: inherit;
+  border-color: light-dark(#706e81, #a19bab);
+}
+.actions button:not(:first-child):hover:not(:disabled) {
+  background: light-dark(#eeecf8, #353341);
+}
+#status {
+  min-height: 1.55rem;
+  font-weight: 600;
+}
+#reference {
+  overflow-wrap: anywhere;
+}

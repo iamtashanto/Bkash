@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Add a browser checkout preview and the `bkash-demo` local SDK command with simulated approval, decline and cancellation.
+
 ## 0.1.2 (2026-12-18)
 
 - Add an authenticated checkout bridge for Python, Django, FastAPI, PHP, Laravel, Go and Rust, using the existing bkash-server SDK and Redis.

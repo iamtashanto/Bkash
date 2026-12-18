@@ -7,6 +7,8 @@ order: 3
 
 # bKash integration by language
 
+[Try a payment demo without sandbox](../demo/) before configuring merchant credentials.
+
 Use the TypeScript SDK directly from Node.js. Python, Django, FastAPI, PHP, Laravel, Go and Rust packages connect to a payment bridge you run with Node.js and Redis. The bridge keeps the merchant credentials, provider protocol and verification in one place.
 
 | Stack | Gateway connection |

@@ -8,7 +8,7 @@ class BridgeError extends Error {
   }
 }
 
-function send(response, status, body) {
+export function send(response, status, body) {
   response.writeHead(status, {
     "Cache-Control": "no-store",
     "Content-Type": "application/json; charset=utf-8",
@@ -17,7 +17,7 @@ function send(response, status, body) {
   response.end(JSON.stringify(body));
 }
 
-async function readObject(request) {
+export async function readObject(request) {
   if (request.headers["content-type"]?.split(";")[0].trim().toLowerCase() !== "application/json") {
     throw new BridgeError(415, "json_required");
   }

@@ -1,5 +1,8 @@
 # bkash-client
 
+[Try a Bkash checkout without merchant sandbox credentials](https://bkash-sdk.tashanto.com/docs/demo/).
+
+
 Headless checkout bindings for [bKash](https://www.bkash.com) payments: React, React Native, Vue 3, Svelte, Angular and plain JavaScript. Pairs with [`bkash-server`](https://www.npmjs.com/package/bkash-server).
 
 [![CI](https://github.com/iamtashanto/Bkash/actions/workflows/ci.yml/badge.svg)](https://github.com/iamtashanto/Bkash/actions/workflows/ci.yml)

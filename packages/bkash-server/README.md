@@ -1,5 +1,10 @@
 # bkash-server
 
+[Try a bKash payment without sandbox](https://bkash-sdk.tashanto.com/docs/demo/)
+
+Run the local SDK demo with `npx --yes --package=bkash-server@0.1.3 bkash-demo`. It runs with a simulated gateway and needs no merchant credentials or Redis.
+
+
 Type-safe server SDK for accepting [bKash](https://www.bkash.com) payments with the **Tokenized Checkout** API (v1.2.0-beta and v2) from Node.js.
 
 [![CI](https://github.com/iamtashanto/Bkash/actions/workflows/ci.yml/badge.svg)](https://github.com/iamtashanto/Bkash/actions/workflows/ci.yml)

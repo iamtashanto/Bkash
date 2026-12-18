@@ -75,16 +75,21 @@ function renderTemplate(content, metadata = {}) {
     return partials[name] || `<!-- Missing partial: ${name} -->`;
   });
 
-  const robotsMeta = SITE_INDEXABLE && metadata.path !== "404.html"
-    ? '<meta name="robots" content="index, follow">'
-    : '<meta name="robots" content="noindex, nofollow">';
+  const robotsMeta =
+    SITE_INDEXABLE && metadata.path !== "404.html"
+      ? '<meta name="robots" content="index, follow">'
+      : '<meta name="robots" content="noindex, nofollow">';
 
   const defaults = {
     SITE_URL,
     BASE_PATH,
     ROBOTS_META: robotsMeta,
-    SOURCE_METADATA: metadata.path === "" ? sourceMetadata(SITE_URL + BASE_PATH) : "",
-    ANALYTICS_TAG: metadata.path === "404.html" ? "" : analyticsTag(SITE_INDEXABLE, BASE_PATH),
+    SOURCE_METADATA:
+      metadata.path === "" ? sourceMetadata(SITE_URL + BASE_PATH) : "",
+    ANALYTICS_TAG:
+      metadata.path === "404.html"
+        ? ""
+        : analyticsTag(SITE_INDEXABLE, BASE_PATH),
     STATUS_ROWS: statusRows(),
     PAGE_TITLE: metadata.title || "bKash SDK for JavaScript & TypeScript",
     PAGE_DESCRIPTION:
@@ -323,7 +328,7 @@ function buildPages() {
       meta: {
         title: "bKash Payment SDK for JavaScript, Python, PHP, Go and Rust",
         description:
-          "Integrate bKash hosted checkout with JavaScript, TypeScript, Python, Django, FastAPI, PHP, Laravel, Go or Rust. Setup, version selection and verification.",
+          "Try a bKash payment demo without sandbox credentials. Integrate hosted checkout with JavaScript, Python, PHP, Go or Rust.",
         path: "",
       },
     },
@@ -402,6 +407,15 @@ function copyAssets() {
 // Main execution
 function buildAll() {
   buildPages();
+  const demoAssets = path.resolve(
+    path.dirname(srcDir),
+    "../packages/bkash-server/demo",
+  );
+  const demoOutput = path.join(distDir, "assets", "demo");
+  fs.mkdirSync(demoOutput, { recursive: true });
+  for (const asset of ["index.html", "app.js", "style.css"]) {
+    fs.copyFileSync(path.join(demoAssets, asset), path.join(demoOutput, asset));
+  }
   const docs = buildDocs();
   generateRobots();
   generateSitemap(docs);

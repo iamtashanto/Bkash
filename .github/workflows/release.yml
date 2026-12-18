@@ -54,6 +54,7 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
+      - run: node packages/bkash-server/demo/test-runtime.mjs
       # Trusted publishing (OIDC) needs a recent npm; the one bundled with Node 22 is too old.
       - name: Update npm
         run: npm install -g npm@latest && npm --version

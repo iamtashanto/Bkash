@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <title>bKash Checkout Demo</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body data-mode="preview" data-token="DEMO_BRIDGE_TOKEN">
+    <main>
+      <a class="docs" href="https://bkash-sdk.tashanto.com/docs/demo/"
+        >bKash SDK demo guide</a
+      >
+      <h1>bKash checkout demo</h1>
+      <p>
+        Choose an amount and simulate a checkout. No wallet, merchant account or
+        real funds are involved.
+      </p>
+
+      <form id="start">
+        <label for="amount">Demo amount in BDT</label>
+        <input
+          id="amount"
+          name="amount"
+          type="text"
+          inputmode="decimal"
+          value="125.00"
+          pattern="[0-9]{1,10}(\.[0-9]{1,2})?"
+          required
+        />
+        <button type="submit">Create demo checkout</button>
+      </form>
+
+      <section id="checkout" hidden aria-labelledby="checkout-title">
+        <h2 id="checkout-title">Choose a payment outcome</h2>
+        <p id="reference"></p>
+        <div class="actions">
+          <button type="button" data-decision="approve">
+            Approve demo payment
+          </button>
+          <button type="button" data-decision="decline">
+            Simulate decline
+          </button>
+          <button type="button" data-decision="cancel">
+            Cancel demo payment
+          </button>
+        </div>
+      </section>
+
+      <p id="status" role="status" aria-live="polite"></p>
+      <a id="reset" href="./" hidden>Start another demo</a>
+      <noscript>Enable JavaScript to use the interactive checkout.</noscript>
+    </main>
+  </body>
+</html>

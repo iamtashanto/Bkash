@@ -1,6 +1,6 @@
 {
   "name": "bkash-server",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Type-safe bKash server SDK for JavaScript and TypeScript",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -58,11 +58,19 @@
       ]
     }
   },
+  "bin": { "bkash-demo": "./demo/start.mjs" },
   "sideEffects": false,
   "files": [
     "dist",
     "bridge/start.mjs",
     "bridge/http.mjs",
+    "bridge/checkout.mjs",
+    "demo/start.mjs",
+    "demo/runtime.mjs",
+    "demo/gateway.mjs",
+    "demo/index.html",
+    "demo/app.js",
+    "demo/style.css",
     "bridge/env.example",
     "README.md",
     "LICENSE"
