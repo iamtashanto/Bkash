@@ -21,6 +21,12 @@ Open the localhost URL printed in your terminal. The local demo uses the real se
 
 Add `--api-version v2` to run the bKash Tokenized Checkout v2 adapter. The default is `v1.2.0-beta`.
 
+You can also run the same demo from the GitHub release archive.
+
+```sh
+npx --yes --package=https://github.com/iamtashanto/Bkash/releases/download/v0.1.3/bkash-server-0.1.3.tgz bkash-demo
+```
+
 The default port is 8787. Pass `--port 9000` for a different port, or `--port 0` to pick a free port.
 
 ## Try your language SDK against the demo
