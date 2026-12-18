@@ -18,30 +18,10 @@
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div class="max-w-3xl mx-auto text-center space-y-6">
-            <!-- Pre-release Badge -->
-            <div
-              class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-accent-border/60 bg-accent-subtle text-accent-primary text-xs font-semibold"
-            >
-              <span
-                class="w-2 h-2 rounded-full bg-accent-primary animate-pulse"
-              ></span>
-              <span
-                data-en="v0.1.0 — first release"
-                data-bn="v0.1.0 — প্রথম রিলিজ"
-              >
-                v0.1.0 — first release
-              </span>
-            </div>
-
             <!-- Main Heading -->
             <h1
               class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-txt-primary leading-tight"
             >
-              <span
-                data-en="Type-Safe, Verified"
-                data-bn="টাইপ-নিরাপদ ও যাচাইকৃত"
-                >Type-Safe, Verified</span
-              >
               <span
                 class="block bg-gradient-to-r from-accent-primary to-accent-hover bg-clip-text text-transparent"
               >
@@ -52,12 +32,11 @@
             <!-- Value Proposition -->
             <p
               class="text-base sm:text-lg text-txt-secondary leading-relaxed max-w-2xl mx-auto"
-              data-en="The modern, zero-dependency TypeScript library for Bangladesh's bKash gateway. Built-in proactive token caching, double-execution guards, amount verification, and multi-framework client bindings."
-              data-bn="বাংলাদেশের বিকাশ গেটওয়ের জন্য আধুনিক, জিরো-ডিপেনডেন্সি টাইপস্ক্রিপ্ট লাইব্রেরি। বিল্ট-ইন টোকেন ক্যাশিং, ডাবল-এক্সিকিউশন গার্ড, টাকার পরিমাণ যাচাইকরণ এবং মাল্টি-ফ্রেমওয়ার্ক ক্লায়েন্ট বাইন্ডিংস।"
+              data-en="Accept bKash payments with hosted checkout, server-side verification, and SDKs for your stack."
+              data-bn="হোস্টেড চেকআউট ও সার্ভার-সাইড যাচাই দিয়ে বিকাশ পেমেন্ট নিন। আপনার পছন্দের ভাষার জন্য SDK বেছে নিন।"
             >
-              The modern, zero-dependency TypeScript library for Bangladesh's
-              bKash gateway. Built-in proactive token caching, double-execution
-              guards, amount verification, and multi-framework client bindings.
+              Accept bKash payments with hosted checkout, server-side
+              verification, and SDKs for your stack.
             </p>
 
             <!-- Install Box (With Pre-release Notice) -->
@@ -69,11 +48,6 @@
                   class="flex items-center justify-between text-xs text-slate-400 px-2 pb-1.5 border-b border-slate-800"
                 >
                   <span class="font-mono">Terminal (pnpm / npm)</span>
-                  <span
-                    class="text-[10px] text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/30"
-                  >
-                    v0.1.0
-                  </span>
                 </div>
                 <div class="flex items-center justify-between px-2 pt-2">
                   <code
@@ -92,14 +66,6 @@
                   </button>
                 </div>
               </div>
-              <p
-                class="text-[11px] text-txt-muted mt-2 text-center"
-                data-en="First release. Not yet validated end to end against the live bKash gateway."
-                data-bn="প্রথম রিলিজ। লাইভ বিকাশ গেটওয়েতে এখনো সম্পূর্ণ যাচাই করা হয়নি (বাংলা অনুবাদ native-speaker review প্রয়োজন)।"
-              >
-                First release. Not yet validated end to end against the live
-                bKash gateway.
-              </p>
               <p class="text-[11px] text-txt-muted mt-1 text-center">
                 On npm:
                 <a
@@ -133,13 +99,13 @@
               class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3"
             >
               <a
-                href="#quickstart"
+                href="#integrations"
                 class="w-full sm:w-auto px-6 py-3 rounded-xl bg-accent-primary hover:bg-accent-hover text-white text-sm font-semibold shadow-card transition-all focus-visible:ring-2 focus-visible:ring-accent-primary"
               >
                 <span
-                  data-en="Explore 10-Line Quickstart"
-                  data-bn="১০ লাইনের কুইকস্টার্ট দেখুন"
-                  >Explore 10-Line Quickstart</span
+                  data-en="Choose your stack"
+                  data-bn="ভাষা বা ফ্রেমওয়ার্ক বেছে নিন"
+                  >Choose your stack</span
                 >
                 &darr;
               </a>
@@ -161,6 +127,96 @@
         </div>
       </section>
 
+      <section
+        id="integrations"
+        class="border-b border-border-subtle py-10 sm:py-14"
+        aria-labelledby="integrations-heading"
+      >
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2
+            id="integrations-heading"
+            class="text-2xl font-bold text-txt-primary"
+            data-en="Choose your stack"
+            data-bn="আপনার ভাষা বা ফ্রেমওয়ার্ক বেছে নিন"
+          >
+            Choose your stack
+          </h2>
+          <p
+            class="mt-2 max-w-3xl text-txt-secondary"
+            data-en="Install a JavaScript or TypeScript SDK for Node.js, or connect your backend to the self-hosted payment bridge."
+            data-bn="Node.js-এর জন্য JavaScript বা TypeScript SDK ইনস্টল করুন, অথবা অন্য ভাষার ব্যাকএন্ড থেকে নিজের পেমেন্ট ব্রিজে সংযোগ করুন।"
+          >
+            Install a JavaScript or TypeScript SDK for Node.js, or connect your
+            backend to the self-hosted payment bridge.
+          </p>
+          <ul class="sdk-directory mt-5">
+            <li>
+              <a
+                class="rounded-lg border border-border-subtle bg-surface px-4 py-3 text-sm font-semibold hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-accent-primary"
+                href="{{BASE_PATH}}docs/getting-started/"
+                >JS / TypeScript<span aria-hidden="true">→</span></a
+              >
+            </li>
+            <li>
+              <a
+                class="rounded-lg border border-border-subtle bg-surface px-4 py-3 text-sm font-semibold hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-accent-primary"
+                href="https://github.com/iamtashanto/bkash-python"
+                >Python<span aria-hidden="true">↗</span></a
+              >
+            </li>
+            <li>
+              <a
+                class="rounded-lg border border-border-subtle bg-surface px-4 py-3 text-sm font-semibold hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-accent-primary"
+                href="https://github.com/iamtashanto/bkash-django"
+                >Django<span aria-hidden="true">↗</span></a
+              >
+            </li>
+            <li>
+              <a
+                class="rounded-lg border border-border-subtle bg-surface px-4 py-3 text-sm font-semibold hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-accent-primary"
+                href="https://github.com/iamtashanto/bkash-fastapi"
+                >FastAPI<span aria-hidden="true">↗</span></a
+              >
+            </li>
+            <li>
+              <a
+                class="rounded-lg border border-border-subtle bg-surface px-4 py-3 text-sm font-semibold hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-accent-primary"
+                href="https://github.com/iamtashanto/bkash-php"
+                >PHP<span aria-hidden="true">↗</span></a
+              >
+            </li>
+            <li>
+              <a
+                class="rounded-lg border border-border-subtle bg-surface px-4 py-3 text-sm font-semibold hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-accent-primary"
+                href="https://github.com/iamtashanto/bkash-laravel"
+                >Laravel<span aria-hidden="true">↗</span></a
+              >
+            </li>
+            <li>
+              <a
+                class="rounded-lg border border-border-subtle bg-surface px-4 py-3 text-sm font-semibold hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-accent-primary"
+                href="https://github.com/iamtashanto/bkash-go"
+                >Go<span aria-hidden="true">↗</span></a
+              >
+            </li>
+            <li>
+              <a
+                class="rounded-lg border border-border-subtle bg-surface px-4 py-3 text-sm font-semibold hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-accent-primary"
+                href="https://github.com/iamtashanto/bkash-rust"
+                >Rust<span aria-hidden="true">↗</span></a
+              >
+            </li>
+          </ul>
+          <a
+            class="mt-5 inline-block text-sm font-semibold underline underline-offset-4"
+            href="{{BASE_PATH}}docs/integrations/"
+            data-en="Set up the bridge and compare gateway versions"
+            data-bn="ব্রিজ সেটআপ এবং গেটওয়ে ভার্সন দেখুন"
+            >Set up the bridge and compare gateway versions</a
+          >
+        </div>
+      </section>
+
       <!-- Sequence & Lifecycle Flow Diagram Section -->
       <section
         id="architecture"
@@ -170,10 +226,10 @@
           <div class="max-w-2xl mx-auto text-center space-y-3 mb-12">
             <h2
               class="text-2xl sm:text-3xl font-bold tracking-tight text-txt-primary"
-              data-en="Architected for Uncompromising Safety"
-              data-bn="আপসহীন নিরাপত্তার জন্য নির্মিত আর্কিটেকচার"
+              data-en="How checkout works"
+              data-bn="চেকআউট কীভাবে কাজ করে"
             >
-              Architected for Uncompromising Safety
+              How checkout works
             </h2>
             <p
               class="text-sm sm:text-base text-txt-secondary leading-relaxed"
@@ -470,7 +526,7 @@
         </div>
       </section>
 
-      <!-- 10-Line Quickstart Section -->
+      <!-- JavaScript quickstart Section -->
       <section
         id="quickstart"
         class="py-16 sm:py-24 border-b border-border-subtle bg-surface-base"
@@ -479,14 +535,14 @@
           <div class="max-w-2xl mx-auto text-center space-y-3 mb-10">
             <h2
               class="text-2xl sm:text-3xl font-bold tracking-tight text-txt-primary"
-              data-en="10-Line Quickstart"
+              data-en="JavaScript quickstart"
               data-bn="১০ লাইনের কুইকস্টার্ট"
             >
-              10-Line Quickstart
+              JavaScript quickstart
             </h2>
             <p
               class="text-sm sm:text-base text-txt-secondary"
-              data-en="Setup your payment gateway in seconds with zero boilerplate and full TypeScript autocompletion."
+              data-en="Start with a Node.js server and a checkout button."
               data-bn="কয়েক সেকেন্ডের মধ্যে শূন্য বয়লারপ্লেট এবং সম্পূর্ণ টাইপস্ক্রিপ্ট অটো-কমপ্লিশন সহ গেটওয়ে সেটআপ করুন।"
             >
               Setup your payment gateway in seconds with zero boilerplate and

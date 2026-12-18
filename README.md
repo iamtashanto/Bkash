@@ -1,5 +1,7 @@
 # bKash Payment Gateway SDK (Monorepo)
 
+[SDKs by language](https://bkash-sdk.tashanto.com/docs/integrations/) · [Gateway status](https://bkash-sdk.tashanto.com/docs/status/)
+
 [![CI Matrix](https://github.com/iamtashanto/Bkash/actions/workflows/ci.yml/badge.svg)](https://github.com/iamtashanto/Bkash/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
@@ -13,8 +15,8 @@ Type-safe open-source TypeScript monorepo for integrating **bKash** payments int
 
 | Package                                   | Version         | Description                                                                                      | Readme                                                    |
 | :---------------------------------------- | :-------------- | :----------------------------------------------------------------------------------------------- | :-------------------------------------------------------- |
-| [`bkash-server`](./packages/bkash-server) | `0.1.0` | Fetch-based backend SDK with token mutex, order resolution guard, and Web-standard HTTP handler. | [Server Documentation](./packages/bkash-server/README.md) |
-| [`bkash-client`](./packages/bkash-client) | `0.1.0` | Headless client SDK with bindings for React, React Native, Vue 3, Svelte, and Angular.           | [Client Documentation](./packages/bkash-client/README.md) |
+| [`bkash-server`](./packages/bkash-server) | `0.1.2` | Fetch-based backend SDK with token mutex, order resolution guard, and Web-standard HTTP handler. | [Server Documentation](./packages/bkash-server/README.md) |
+| [`bkash-client`](./packages/bkash-client) | `0.1.1` | Headless client SDK with bindings for React, React Native, Vue 3, Svelte, and Angular.           | [Client Documentation](./packages/bkash-client/README.md) |
 
 ---
 

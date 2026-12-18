@@ -7,26 +7,28 @@
 <link rel="canonical" href="{{PAGE_CANONICAL}}" />
 
 <!-- Indexability Control -->
-{{ROBOTS_META}}
+{{ROBOTS_META}} {{SOURCE_METADATA}} {{ANALYTICS_TAG}}
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
 <meta property="og:url" content="{{PAGE_CANONICAL}}" />
 <meta property="og:title" content="{{PAGE_TITLE}}" />
 <meta property="og:description" content="{{PAGE_DESCRIPTION}}" />
-<meta
-  property="og:image"
-  content="{{SITE_URL}}{{BASE_PATH}}assets/og-image.png"
-/>
 
 <!-- Twitter Cards -->
 <meta name="twitter:card" content="summary_large_image" />
+<meta
+  property="og:image"
+  content="{{SITE_URL}}{{BASE_PATH}}assets/social.png"
+/>
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta
+  property="og:image:alt"
+  content="bKash Payment SDK for JavaScript, TypeScript, Python, PHP, Go and Rust"
+/>
 <meta name="twitter:title" content="{{PAGE_TITLE}}" />
 <meta name="twitter:description" content="{{PAGE_DESCRIPTION}}" />
-<meta
-  name="twitter:image"
-  content="{{SITE_URL}}{{BASE_PATH}}assets/og-image.png"
-/>
 
 <!-- Google Fonts (Inter + Hind Siliguri for Bangla) -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />

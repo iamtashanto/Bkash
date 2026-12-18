@@ -56,11 +56,14 @@ jobs:
       - name: Typecheck
         run: pnpm run typecheck
 
+      - name: Build Packages
+        run: pnpm run build
+
       - name: Run Tests
         run: pnpm run test
 
-      - name: Build Packages
-        run: pnpm run build
+      - name: Check payment bridge HTTP contract
+        run: node --test packages/bkash-server/bridge/test-http.mjs
 
       - name: Packaging Lint (publint)
         run: |

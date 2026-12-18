@@ -62,11 +62,11 @@ export class BkashRateLimitError extends BkashError {
  * This is a hard security error flagging financial discrepancy or tampering.
  */
 export class BkashVerificationMismatchError extends BkashError {
-  public readonly field: 'amount' | 'currency' | 'invoiceNumber';
+  public readonly field: 'amount' | 'currency' | 'invoiceNumber' | 'paymentId';
   public readonly expected: string;
   public readonly actual: string;
 
-  constructor(field: 'amount' | 'currency' | 'invoiceNumber', expected: string, actual: string) {
+  constructor(field: 'amount' | 'currency' | 'invoiceNumber' | 'paymentId', expected: string, actual: string) {
     super(
       `Financial verification failed for ${field}: expected "${expected}", received "${actual}". Transaction rejected.`,
       'BKASH_VERIFICATION_MISMATCH'

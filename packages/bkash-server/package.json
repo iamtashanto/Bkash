@@ -1,6 +1,6 @@
 {
   "name": "bkash-server",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Type-safe bKash server SDK for JavaScript and TypeScript",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -61,6 +61,9 @@
   "sideEffects": false,
   "files": [
     "dist",
+    "bridge/start.mjs",
+    "bridge/http.mjs",
+    "bridge/env.example",
     "README.md",
     "LICENSE"
   ],
@@ -73,6 +76,14 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "dev": "tsup --watch"
+  },
+  "peerDependencies": {
+    "ioredis": "^5.0.0 || ^6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "ioredis": {
+      "optional": true
+    }
   },
   "keywords": [
     "bkash",

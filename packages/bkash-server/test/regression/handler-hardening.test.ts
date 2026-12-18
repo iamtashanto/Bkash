@@ -102,6 +102,19 @@ describe("HTTP handler hardening (regression)", () => {
     expect(body.status).toBe("unknown");
   });
 
+  it("keeps an authorized payment out of the completed callback", async () => {
+    let fulfilled = false;
+    const client = {
+      executePayment: async () => ({ paymentId: "PAY1", transactionStatus: "Authorized" }),
+    } as unknown as BkashServer;
+    const handler = new BkashHttpHandler(client, { onSuccess: () => { fulfilled = true; } });
+    const response = await handler.handle(new Request("https://shop.example/callback?paymentID=PAY1"));
+    expect(await response.json()).toEqual({
+      success: false, paymentId: "PAY1", transactionStatus: "Authorized",
+    });
+    expect(fulfilled).toBe(false);
+  });
+
   it("does not leak raw internal error messages", async () => {
     const stub = {
       executePayment: async () => {

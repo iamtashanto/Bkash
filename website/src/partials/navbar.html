@@ -12,28 +12,13 @@
   class="w-full bg-amber-500/10 border-b border-amber-500/20 text-amber-900 dark:text-amber-200 px-4 py-2 text-xs sm:text-sm font-medium"
 >
   <div class="max-w-7xl mx-auto flex items-center justify-between">
-    <div class="flex items-center gap-2">
-      <span
-        class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-700 dark:text-amber-300"
-      >
-        v0.1.0
-      </span>
-      <span
-        data-en="First release. Not yet validated end to end against the live bKash gateway; see the feature status."
-        data-bn="প্রথম রিলিজ। লাইভ বিকাশ গেটওয়েতে এখনো সম্পূর্ণ যাচাই করা হয়নি; ফিচার স্ট্যাটাস দেখুন।"
-      >
-        First release. Not yet validated end to end against the live bKash
-        gateway; see the feature status.
-      </span>
-    </div>
     <a
-      href="https://github.com/iamtashanto/Bkash"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="hover:underline hidden sm:inline-flex items-center gap-1 font-semibold"
+      href="{{BASE_PATH}}docs/status/"
+      class="underline underline-offset-4"
+      data-en="Gateway validation and feature status"
+      data-bn="গেটওয়ে যাচাই ও ফিচারের অবস্থা"
+      >Gateway validation and feature status</a
     >
-      GitHub Roadmap &rarr;
-    </a>
   </div>
 </aside>
 
@@ -74,7 +59,7 @@
           >
             bkash<span class="text-accent-primary">.sdk</span>
             <span
-              class="text-[10px] uppercase font-mono tracking-wider px-1.5 py-0.5 rounded bg-surface-elevated text-txt-muted border border-border-subtle"
+              class="hidden lg:inline text-[10px] uppercase font-mono tracking-wider px-1.5 py-0.5 rounded bg-surface-elevated text-txt-muted border border-border-subtle"
             >
               unofficial
             </span>
@@ -84,15 +69,14 @@
 
       <!-- Desktop Nav Links -->
       <nav
-        class="hidden md:flex items-center gap-1 ml-4"
+        class="hidden lg:flex items-center gap-1 ml-4"
         aria-label="Main Navigation"
       >
         <a
-          href="{{BASE_PATH}}"
-          class="px-3 py-1.5 text-sm font-medium rounded-md text-accent-primary bg-accent-subtle"
-          aria-current="page"
+          href="{{BASE_PATH}}docs/integrations/"
+          class="px-3 py-1.5 text-sm font-medium rounded-md text-txt-secondary hover:text-txt-primary hover:bg-surface-elevated transition-colors"
         >
-          Home
+          SDKs
         </a>
         <a
           href="{{BASE_PATH}}docs/"
@@ -122,7 +106,7 @@
     </div>
 
     <!-- Controls (Theme, Language, GitHub) -->
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2 sm:gap-3">
       <!-- Bangla / English Language Toggle -->
       <button
         id="lang-toggle-btn"

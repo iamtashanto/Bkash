@@ -63,6 +63,7 @@ export class V1Adapter implements BkashVersionAdapter {
         headers: options.headers,
         body: options.body ? JSON.stringify(options.body) : undefined,
         signal: controller.signal,
+        redirect: 'error',
       });
 
       if (response.status === 429) {
@@ -80,8 +81,8 @@ export class V1Adapter implements BkashVersionAdapter {
       const statusCode = String(data['statusCode'] ?? data['errorCode'] ?? '');
       const statusMessage = String(data['statusMessage'] ?? data['errorMessageEn'] ?? data['message'] ?? '');
 
-      if (statusCode && statusCode !== '0000') {
-        throw mapBkashErrorCode(statusCode, statusMessage, response.status, data);
+      if (!response.ok || (statusCode && statusCode !== '0000')) {
+        throw mapBkashErrorCode(statusCode || `HTTP_${response.status}`, statusMessage || `bKash returned HTTP ${response.status}`, response.status, data);
       }
 
       return data as T;

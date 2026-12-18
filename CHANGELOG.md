@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-18)
+
+- Add an authenticated checkout bridge for Python, Django, FastAPI, PHP, Laravel, Go and Rust, using the existing bkash-server SDK and Redis.
+- Strengthen payment verification and callback handling.
+- Publish integration guides and improve documentation navigation, search metadata and optional GA4.
+
 ## 0.1.1 (2026-10-29)
 
 - Package READMEs and npm pages link to the documentation, npm and GitHub, with the developer credit.

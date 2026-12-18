@@ -1,3 +1,4 @@
+import { analyticsTag, sourceMetadata, writeLlmIndex } from "./discovery.js";
 /**
  * Static Site Builder for bkash-server & bkash-client Website
  *
@@ -74,7 +75,7 @@ function renderTemplate(content, metadata = {}) {
     return partials[name] || `<!-- Missing partial: ${name} -->`;
   });
 
-  const robotsMeta = SITE_INDEXABLE
+  const robotsMeta = SITE_INDEXABLE && metadata.path !== "404.html"
     ? '<meta name="robots" content="index, follow">'
     : '<meta name="robots" content="noindex, nofollow">';
 
@@ -82,6 +83,8 @@ function renderTemplate(content, metadata = {}) {
     SITE_URL,
     BASE_PATH,
     ROBOTS_META: robotsMeta,
+    SOURCE_METADATA: metadata.path === "" ? sourceMetadata(SITE_URL + BASE_PATH) : "",
+    ANALYTICS_TAG: metadata.path === "404.html" ? "" : analyticsTag(SITE_INDEXABLE, BASE_PATH),
     STATUS_ROWS: statusRows(),
     PAGE_TITLE: metadata.title || "bKash SDK for JavaScript & TypeScript",
     PAGE_DESCRIPTION:
@@ -318,9 +321,9 @@ function buildPages() {
       file: "index.html",
       dest: "index.html",
       meta: {
-        title: "bKash SDK — Modern, Type-Safe Payments for JS/TS",
+        title: "bKash Payment SDK for JavaScript, Python, PHP, Go and Rust",
         description:
-          "Unofficial bKash payment SDK with proactive token caching, idempotency guards, and React/React Native bindings.",
+          "Integrate bKash hosted checkout with JavaScript, TypeScript, Python, Django, FastAPI, PHP, Laravel, Go or Rust. Setup, version selection and verification.",
         path: "",
       },
     },
@@ -367,7 +370,6 @@ function generateSitemap(docs = []) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>${SITE_URL}${BASE_PATH}</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -403,6 +405,7 @@ function buildAll() {
   const docs = buildDocs();
   generateRobots();
   generateSitemap(docs);
+  writeLlmIndex(distDir, SITE_URL + BASE_PATH, docs);
   createNoJekyll();
   copyAssets();
   console.log(`\n✨ Site build completed successfully in website/dist!\n`);

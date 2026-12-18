@@ -224,6 +224,14 @@ export class BkashHttpHandler {
 
         const result = await this.bkash.executePayment({ paymentId });
 
+        if (result.transactionStatus !== "Completed") {
+          return jsonResponse(200, {
+            success: false,
+            paymentId: result.paymentId,
+            transactionStatus: result.transactionStatus,
+          });
+        }
+
         if (this.options.onSuccess) {
           const customRes = await this.options.onSuccess(result, request);
           if (customRes) return customRes;
@@ -246,9 +254,16 @@ export class BkashHttpHandler {
           }
         }
 
-        return new Response(JSON.stringify({ success: true, ...result }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
+        return jsonResponse(200, {
+          success: true,
+          paymentId: result.paymentId,
+          trxId: result.trxId,
+          transactionStatus: result.transactionStatus,
+          amount: result.amount,
+          currency: result.currency,
+          invoiceNumber: result.invoiceNumber,
+          completedAt: result.completedAt,
+          reconciled: result.reconciled,
         });
       }
 

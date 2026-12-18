@@ -57,18 +57,25 @@ jobs:
       # Trusted publishing (OIDC) needs a recent npm; the one bundled with Node 22 is too old.
       - name: Update npm
         run: npm install -g npm@latest && npm --version
-      - name: Pack
+      - name: Pack unpublished versions
         run: |
           mkdir -p "$RUNNER_TEMP/tgz"
           for p in packages/*; do
             if [ "$(node -p "require('./$p/package.json').private || false")" = "true" ]; then continue; fi
+            name=$(node -p "require('./$p/package.json').name")
+            version=$(node -p "require('./$p/package.json').version")
+            versions=$(npm view "$name" versions --json)
+            if node -e 'const versions = [].concat(JSON.parse(process.argv[1])); process.exit(versions.includes(process.argv[2]) ? 0 : 1)' "$versions" "$version"; then
+              echo "Skipping already published $name@$version"
+              continue
+            fi
             pnpm -C "$p" pack --pack-destination "$RUNNER_TEMP/tgz"
           done
-          ls -la "$RUNNER_TEMP/tgz"
       - name: Publish with provenance
         run: |
           flags="--access public --provenance --tag ${{ inputs.tag }}"
           if [ "${{ inputs.dry_run }}" = "true" ]; then flags="$flags --dry-run"; fi
+          shopt -s nullglob
           for t in "$RUNNER_TEMP"/tgz/*.tgz; do
             echo "Publishing $t"
             npm publish "$t" $flags
@@ -80,4 +87,6 @@ jobs:
         run: |
           v=$(node -p "require('./packages/bkash-server/package.json').version")
           pre=""; if [ "${{ inputs.tag }}" != "latest" ]; then pre="--prerelease"; fi
-          gh release create "v$v" --title "v$v" --generate-notes $pre
+          if ! gh release view "v$v" --json tagName > /dev/null 2>&1; then
+            gh release create "v$v" --target "$GITHUB_SHA" --title "v$v" --generate-notes $pre
+          fi

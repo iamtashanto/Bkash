@@ -269,7 +269,9 @@ export class BkashServer {
     }
 
     const execLockKey = `exec:${params.paymentId}`;
-    const acquired = await this.tokenStore.acquireLock(execLockKey, this.workerInstanceId, 30000);
+    const executionOwner = generateUUID();
+    const leaseMs = Math.max(30_000, this.config.timeoutMs! * 4 + 5_000);
+    const acquired = await this.tokenStore.acquireLock(execLockKey, executionOwner, leaseMs);
     if (!acquired) {
       throw new BkashError(
         `Execution for paymentId "${params.paymentId}" is already in progress. Duplicate execution rejected.`
@@ -325,6 +327,12 @@ export class BkashServer {
       }
 
       // Mandatory Financial Verification
+      if (executionResult.paymentId !== params.paymentId) {
+        throw new BkashVerificationMismatchError('paymentId', params.paymentId, executionResult.paymentId);
+      }
+      if (executionResult.transactionStatus !== 'Completed' && executionResult.transactionStatus !== 'Authorized') {
+        throw new BkashError('bKash has not confirmed a completed or authorized payment.');
+      }
       const expectedAmountFormatted = formatAmount(expectedOrder.amount);
       const actualAmountFormatted = formatAmount(executionResult.amount);
 
@@ -355,7 +363,9 @@ export class BkashServer {
 
       // Successful verification
       if (this.config.sessionStore) {
-        await this.config.sessionStore.updateSessionStatus(params.paymentId, 'Completed');
+        await this.config.sessionStore.updateSessionStatus(
+          params.paymentId, executionResult.transactionStatus === 'Completed' ? 'Completed' : 'Initiated'
+        );
       }
 
       // Mask customer PII before returning
@@ -364,7 +374,7 @@ export class BkashServer {
         customerMsisdn: executionResult.customerMsisdn ? maskMsisdn(executionResult.customerMsisdn) : undefined,
       };
     } finally {
-      await this.tokenStore.releaseLock(execLockKey, this.workerInstanceId);
+      await this.tokenStore.releaseLock(execLockKey, executionOwner);
     }
   }
 
