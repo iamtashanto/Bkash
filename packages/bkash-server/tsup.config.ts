@@ -6,6 +6,7 @@ export default defineConfig({
     redis: 'src/redis.ts',
     frameworks: 'src/frameworks.ts',
     webhook: 'src/webhook.ts',
+    simulator: 'src/simulator.ts',
   },
   format: ['esm', 'cjs'],
   dts: true,

@@ -5,7 +5,7 @@ export interface BkashCheckoutProps {
   redirectUrl: string;
   /** The expected callback URL prefix to intercept */
   callbackUrl: string;
-  /** Hook called when callback redirect succeeds */
+  /** Signals a successful-looking redirect. Verify this reference on your backend before fulfillment. */
   onSuccess: (paymentId: string) => void;
   /** Hook called when user cancels */
   onCancel?: () => void;
@@ -60,27 +60,37 @@ export function BkashCheckout({
   }
 
   const webViewRef = useRef<any>(null);
+  const lastCallback = useRef<{ redirectUrl: string; result: string } | null>(null);
 
-  const handleNavigationStateChange = (navState: { url: string }) => {
-    const { url } = navState;
+  const handleNavigationStateChange = ({ url }: { url: string }) => {
+    let expected: URL;
+    let parsed: URL;
+    try {
+      expected = new URL(callbackUrl);
+      parsed = new URL(url);
+    } catch {
+      return;
+    }
+    if (parsed.protocol !== expected.protocol || parsed.host !== expected.host ||
+        parsed.pathname !== expected.pathname || parsed.username || parsed.password) return;
+    let matchesRequiredQuery = true;
+    expected.searchParams.forEach((value, key) => {
+      if (!parsed.searchParams.getAll(key).includes(value)) matchesRequiredQuery = false;
+    });
+    if (!matchesRequiredQuery) return;
 
-    if (url.startsWith(callbackUrl)) {
-      try {
-        const parsed = new URL(url);
-        const status = parsed.searchParams.get('status');
-        const paymentId =
-          parsed.searchParams.get('paymentID') || parsed.searchParams.get('paymentId');
+    const status = parsed.searchParams.get('status');
+    const paymentId = parsed.searchParams.get('paymentID') || parsed.searchParams.get('paymentId');
+    const result = JSON.stringify([status, paymentId]);
+    if (lastCallback.current?.redirectUrl === redirectUrl && lastCallback.current.result === result) return;
+    lastCallback.current = { redirectUrl, result };
 
-        if (status === 'cancel') {
-          onCancel?.();
-        } else if (status === 'failure') {
-          onError?.(new Error('bKash payment failed.'));
-        } else if (status === 'success' && paymentId) {
-          onSuccess(paymentId);
-        }
-      } catch (err: unknown) {
-        onError?.(err instanceof Error ? err : new Error(String(err)));
-      }
+    if (status === 'cancel') {
+      onCancel?.();
+    } else if (status === 'failure') {
+      onError?.(new Error('bKash payment failed.'));
+    } else if (status === 'success' && paymentId) {
+      onSuccess(paymentId);
     }
   };
 

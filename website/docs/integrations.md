@@ -38,7 +38,7 @@ Prepare a current Node.js LTS runtime and a Redis instance. Run one bridge per m
 From your bridge deployment directory, install the published server package and Redis client.
 
 ```sh
-npm install bkash-server@0.1.2 ioredis@5
+npm install bkash-server@0.1.4 ioredis@5
 cp node_modules/bkash-server/bridge/env.example .env.bridge
 # Fill .env.bridge with the merchant settings below.
 node --env-file=.env.bridge node_modules/bkash-server/bridge/start.mjs

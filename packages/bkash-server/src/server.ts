@@ -41,7 +41,6 @@ import {
   BkashDuplicateExecutionError,
   BkashError,
   BkashFeatureNotSupportedError,
-  BkashRateLimitError,
   BkashTimeoutError,
   BkashVerificationMismatchError,
 } from './errors.js';
@@ -54,7 +53,6 @@ export class BkashServer {
   public readonly sessionStore: SessionStore;
   public readonly webhook: BkashWebhookVerifier;
   private activeRefreshPromise: Promise<string> | null = null;
-  private workerInstanceId: string;
 
   constructor(config: BkashServerConfig) {
     if (!config || !config.apiVersion) {
@@ -83,7 +81,6 @@ export class BkashServer {
       );
     }
 
-    this.workerInstanceId = generateUUID();
     this.tokenStore = config.tokenStore ?? new MemoryTokenStore({ cipher: config.tokenCipher });
     this.sessionStore = config.sessionStore ?? new MemorySessionStore();
 
@@ -125,16 +122,7 @@ export class BkashServer {
    */
   public async getValidToken(): Promise<string> {
     const cached = await this.tokenStore.get(this.config.appKey);
-    const now = Date.now();
-
-    // Check if cached token is still valid (with 5-minute safety margin)
-    if (cached && now < cached.obtainedAt + (cached.expiresIn - 300) * 1000) {
-      // Proactive refresh check: if token is between 50 and 55 minutes old, trigger refresh
-      const isPast50Min = now - cached.obtainedAt >= 3000 * 1000;
-      if (!isPast50Min) {
-        return cached.idToken;
-      }
-    }
+    if (cached && this.isFreshToken(cached)) return cached.idToken;
 
     // Single-flight deduplication: coalesce parallel requests into a single promise
     if (this.activeRefreshPromise) {
@@ -148,61 +136,63 @@ export class BkashServer {
     return this.activeRefreshPromise;
   }
 
+  private isFreshToken(token: TokenData): boolean {
+    if (!token?.idToken) return false;
+    const margin = Math.min(300, token.expiresIn / 10);
+    const refreshAfter = Math.min(3000, token.expiresIn - margin);
+    return Date.now() < token.obtainedAt + refreshAfter * 1000;
+  }
+
   private async executeTokenRefresh(current?: TokenData | null): Promise<string> {
     const lockKey = this.config.appKey;
-    const acquired = await this.tokenStore.acquireLock(lockKey, this.workerInstanceId, 15000);
+    const owner = generateUUID();
+    const leaseMs = Math.max(15_000, 2 * (this.config.timeoutMs ?? 30_000) + 5_000);
+    const acquired = await this.tokenStore.acquireLock(lockKey, owner, leaseMs);
 
     if (!acquired) {
-      // Lock held by another worker. Wait and poll store for the freshly minted token.
-      if ('waitForToken' in this.tokenStore && typeof (this.tokenStore as any).waitForToken === 'function') {
-        const polled = await (this.tokenStore as any).waitForToken(lockKey, 3000, 200);
-        if (polled) {
-          return polled.idToken;
-        }
-      } else {
-        // Fallback polling for MemoryTokenStore / custom store
-        for (let i = 0; i < 15; i++) {
-          await new Promise((resolve) => setTimeout(resolve, 200));
-          const fresh = await this.tokenStore.get(lockKey);
-          if (fresh && Date.now() < fresh.obtainedAt + (fresh.expiresIn - 300) * 1000) {
-            return fresh.idToken;
-          }
-        }
+      for (let attempt = 0; attempt < 15; attempt++) {
+        const fresh = await this.tokenStore.get(lockKey);
+        if (fresh && this.isFreshToken(fresh)) return fresh.idToken;
+        await new Promise((resolve) => setTimeout(resolve, 200));
       }
+      const latest = await this.tokenStore.get(lockKey);
+      if (latest?.idToken && Date.now() < latest.obtainedAt + latest.expiresIn * 1000) {
+        return latest.idToken;
+      }
+      throw new BkashError('Another worker is refreshing the bKash token. Try again shortly.', 'BKASH_TOKEN_REFRESH_PENDING');
     }
 
     try {
-      let freshData: {
-        idToken: string;
-        refreshToken?: string;
-        expiresIn: number;
-      };
+      const latest = await this.tokenStore.get(lockKey);
+      if (latest && this.isFreshToken(latest)) return latest.idToken;
+      const refreshToken = (latest ?? current)?.refreshToken;
+      const grant = () => this.adapter.grantToken();
 
-      if (this.config.apiVersion === 'v2' && current?.refreshToken) {
-        try {
-          freshData = await this.adapter.refreshToken(current.refreshToken);
-        } catch (err) {
-          if (err instanceof BkashRateLimitError) {
-            throw err;
-          }
-          // If refresh token fails, fallback to grant
-          freshData = await this.adapter.grantToken();
-        }
-      } else {
-        freshData = await this.adapter.grantToken();
+      const freshData = refreshToken
+        ? await this.adapter.refreshToken(refreshToken).catch((error: unknown) => {
+            // Only a definite provider rejection can justify a new grant.
+            if (!(error instanceof BkashApiError) || !error.externalCode ||
+                (error.httpStatus !== undefined && (error.httpStatus >= 500 || error.httpStatus === 429))) {
+              throw error;
+            }
+            return grant();
+          })
+        : await grant();
+
+      if (!freshData.idToken?.trim()) {
+        throw new BkashError('bKash did not return an access token.', 'BKASH_INVALID_TOKEN');
       }
 
       const tokenPayload: TokenData = {
         idToken: freshData.idToken,
         refreshToken: freshData.refreshToken,
-        expiresIn: freshData.expiresIn || 3600,
+        expiresIn: Number.isFinite(freshData.expiresIn) && freshData.expiresIn > 0 ? freshData.expiresIn : 3600,
         obtainedAt: Date.now(),
       };
-
-      await this.tokenStore.set(this.config.appKey, tokenPayload, tokenPayload.expiresIn);
+      await this.tokenStore.set(lockKey, tokenPayload, Math.ceil(tokenPayload.expiresIn));
       return tokenPayload.idToken;
     } finally {
-      await this.tokenStore.releaseLock(lockKey, this.workerInstanceId);
+      await this.tokenStore.releaseLock(lockKey, owner);
     }
   }
 
@@ -285,45 +275,25 @@ export class BkashServer {
       try {
         executionResult = await this.adapter.executePayment(token, params.paymentId, agreementId);
       } catch (err: unknown) {
-        // Case 1: Error 2062 ("The payment has already been completed")
-        const is2062 =
-          err instanceof BkashApiError &&
-          (err.externalCode === '2062' || String(err.raw && (err.raw as any).statusCode) === '2062');
-
-        if (is2062) {
-          if (this.config.sessionStore) {
-            await this.config.sessionStore.updateSessionStatus(params.paymentId, 'PendingReconciliation');
-          }
-          const queryResult = await this.adapter.queryPayment(token, params.paymentId);
-          if (queryResult.transactionStatus === 'Completed') {
-            executionResult = { ...queryResult, reconciled: true };
-          } else {
-            throw new BkashDuplicateExecutionError(
-              params.paymentId,
-              'bKash returned error 2062 but queryPayment did not return a Completed transaction.'
-            );
-          }
-        }
-        // Case 2: Timeout (>30s) or socket hangup
-        else if (
-          (err && typeof err === 'object' && (err as any).name === 'TimeoutError') ||
-          (err instanceof Error && err.message.toLowerCase().includes('timed out'))
-        ) {
-          if (this.config.sessionStore) {
-            await this.config.sessionStore.updateSessionStatus(params.paymentId, 'PendingReconciliation');
-          }
-          const queryResult = await this.adapter.queryPayment(token, params.paymentId);
-          if (queryResult.transactionStatus === 'Completed') {
-            executionResult = { ...queryResult, reconciled: true };
-          } else {
-            throw new BkashTimeoutError(params.paymentId, this.config.timeoutMs || 30000);
-          }
-        } else {
-          if (this.config.sessionStore) {
-            await this.config.sessionStore.updateSessionStatus(params.paymentId, 'Failed');
-          }
+        const isDuplicate = err instanceof BkashApiError && err.externalCode === '2062';
+        const isTransportFailure = err instanceof Error && (
+          err.name === 'TimeoutError' || err.name === 'AbortError' ||
+          err instanceof TypeError || /timed out|socket hang up|ECONNRESET/i.test(err.message)
+        );
+        if (!isDuplicate && !isTransportFailure) {
+          await this.config.sessionStore?.updateSessionStatus(params.paymentId, 'Failed');
           throw err;
         }
+
+        await this.config.sessionStore?.updateSessionStatus(params.paymentId, 'PendingReconciliation');
+        const queryResult = await this.adapter.queryPayment(token, params.paymentId).catch(() => undefined);
+        if (queryResult?.transactionStatus !== 'Completed') {
+          if (isDuplicate) {
+            throw new BkashDuplicateExecutionError(params.paymentId, 'bKash reported duplicate execution and query could not confirm completion.');
+          }
+          throw new BkashTimeoutError(params.paymentId, this.config.timeoutMs || 30000);
+        }
+        executionResult = { ...queryResult, reconciled: true };
       }
 
       // Mandatory Financial Verification
@@ -392,6 +362,9 @@ export class BkashServer {
 
     const token = await this.getValidToken();
     const result = await this.adapter.queryPayment(token, paymentId);
+    if (result.paymentId !== paymentId) {
+      throw new BkashVerificationMismatchError('paymentId', paymentId, result.paymentId);
+    }
 
     if (order) {
       const expectedAmountFormatted = formatAmount(order.amount);
@@ -429,6 +402,9 @@ export class BkashServer {
     }
     const token = await this.getValidToken();
     const result = await this.adapter.queryPayment(token, paymentId);
+    if (result.paymentId !== paymentId) {
+      throw new BkashVerificationMismatchError('paymentId', paymentId, result.paymentId);
+    }
     return {
       ...result,
       customerMsisdn: result.customerMsisdn ? maskMsisdn(result.customerMsisdn) : undefined,

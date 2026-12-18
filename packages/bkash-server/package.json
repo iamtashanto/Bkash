@@ -1,6 +1,6 @@
 {
   "name": "bkash-server",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Type-safe bKash server SDK for JavaScript and TypeScript",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -43,6 +43,15 @@
       "require": "./dist/webhook.cjs",
       "default": "./dist/webhook.js"
     },
+    "./simulator": {
+      "types": {
+        "import": "./dist/simulator.d.ts",
+        "require": "./dist/simulator.d.cts"
+      },
+      "import": "./dist/simulator.js",
+      "require": "./dist/simulator.cjs",
+      "default": "./dist/simulator.js"
+    },
     "./package.json": "./package.json"
   },
   "typesVersions": {
@@ -55,10 +64,15 @@
       ],
       "webhook": [
         "./dist/webhook.d.ts"
+      ],
+      "simulator": [
+        "./dist/simulator.d.ts"
       ]
     }
   },
-  "bin": { "bkash-demo": "./demo/start.mjs" },
+  "bin": {
+    "bkash-demo": "./demo/start.mjs"
+  },
   "sideEffects": false,
   "files": [
     "dist",

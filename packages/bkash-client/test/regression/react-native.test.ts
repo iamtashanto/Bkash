@@ -53,8 +53,13 @@ describe('Regression AUD-02: React Native BkashCheckout WebView & No <div>', () 
     onNavigationStateChange({ url: 'https://example.com/callback?status=cancel' });
     expect(onCancel).toHaveBeenCalled();
 
-    // Trigger success callback
+    onNavigationStateChange({ url: 'https://example.com/callback-evil?status=success&paymentID=FORGED' });
+    expect(onSuccess).not.toHaveBeenCalled();
+
+    // Trigger success callback twice as native navigation events may repeat.
     onNavigationStateChange({ url: 'https://example.com/callback?status=success&paymentID=PAY_123' });
+    onNavigationStateChange({ url: 'https://example.com/callback?status=success&paymentID=PAY_123' });
+    expect(onSuccess).toHaveBeenCalledTimes(1);
     expect(onSuccess).toHaveBeenCalledWith('PAY_123');
   });
 });

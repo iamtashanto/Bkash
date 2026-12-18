@@ -17,7 +17,7 @@ bKash now lists v2 as the stable version and documents it at developer.bka.sh. T
 
 ## Does it support Auth & Capture, payouts, Direct Charge or Dynamic Charging?
 
-Not yet. bKash describes these products, but does not publish their API specifications, so they cannot be implemented honestly. Ask bKash for the specification if you need them.
+These integrations require the merchant API contract for the specific bKash product and version. The public merchant demo shows Auth & Capture and Dynamic Charging, but does not establish the provider-side request and response contract for this SDK.
 
 ## Can I use it in the browser?
 

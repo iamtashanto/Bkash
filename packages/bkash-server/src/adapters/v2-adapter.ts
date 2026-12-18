@@ -15,7 +15,7 @@ import type {
   RefundStatusResult,
 } from '../types.js';
 import type { BkashVersionAdapter, GrantTokenResponse } from './adapter.interface.js';
-import { BkashRateLimitError, mapBkashErrorCode } from '../errors.js';
+import { BkashError, BkashRateLimitError, mapBkashErrorCode } from '../errors.js';
 import { formatAmount } from '../utils/sanitizer.js';
 
 export interface V2AdapterConfig {
@@ -297,14 +297,20 @@ export class V2Adapter implements BkashVersionAdapter {
         }))
       : [];
     const last = refunds[refunds.length - 1];
+    const originalTrxId = pick(result, 'originalTrxId', 'originalTrxID');
+    if (!last?.refundTrxId.trim() || !last.refundAmount || last.refundTransactionStatus !== 'Completed' ||
+        (originalTrxId && originalTrxId !== params.trxId) ||
+        (result.currency !== undefined && result.currency !== 'BDT')) {
+      throw new BkashError('bKash did not confirm a completed refund for this transaction.', 'BKASH_REFUND_UNCONFIRMED');
+    }
 
     return {
-      refundTrxId: last?.refundTrxId ?? '',
-      originalTrxId: pick(result, 'originalTrxId', 'originalTrxID') || params.trxId,
-      amount: formatAmount(last?.refundAmount || '0'),
+      refundTrxId: last.refundTrxId,
+      originalTrxId: originalTrxId || params.trxId,
+      amount: formatAmount(last.refundAmount),
       currency: 'BDT',
       completedAt: last?.completedTime || new Date().toISOString(),
-      transactionStatus: (last?.refundTransactionStatus as 'Completed') || 'Completed',
+      transactionStatus: 'Completed',
       refunds,
       rawResponse: result,
     };

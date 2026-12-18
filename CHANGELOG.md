@@ -1,5 +1,10 @@
 # Changelog
 
+## Server 0.1.4 and client 0.1.2
+
+- Add the reusable local simulator export and v1.2.0-beta refresh-token support.
+- Harden token lock contention, refund status, payment reconciliation, and React Native callback matching.
+
 ## 0.1.3
 
 - Add a browser checkout preview and the `bkash-demo` local SDK command with simulated approval, decline and cancellation.

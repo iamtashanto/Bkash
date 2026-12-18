@@ -1,118 +1,18 @@
-import { randomUUID } from "node:crypto";
-import { once } from "node:events";
-import { createServer } from "node:http";
 import { BkashServer } from "../dist/index.js";
-import { readObject, send } from "../bridge/http.mjs";
+import { startBkashSimulator } from "../dist/simulator.js";
 import { checkoutOperations } from "../bridge/checkout.mjs";
 
 export async function openGateway(origin, apiVersion) {
-  const payments = new Map();
-  const v2 = apiVersion === "v2";
-  const prefix = v2 ? "/v2/tokenized-checkout" : "/tokenized/checkout";
-  const routes = {
-    grant: prefix + (v2 ? "/auth/grant-token" : "/token/grant"),
-    create: prefix + (v2 ? "/payment/create" : "/create"),
-    execute: prefix + (v2 ? "/payment/execute" : "/execute"),
-    query: prefix + (v2 ? "/query/payment" : "/payment/status"),
-    agreementCreate: v2 ? prefix + "/payment-with-agreement/create" : undefined,
-    agreementExecute: v2
-      ? prefix + "/payment-with-agreement/execute"
-      : undefined,
-  };
-  const server = createServer(async (req, res) => {
-    if (req.method !== "POST") {
-      send(res, 405, { statusCode: "DEMO_METHOD" });
-      return;
-    }
-    try {
-      const body = await readObject(req);
-      if (req.url === routes.grant) {
-        send(res, 200, {
-          statusCode: "0000",
-          id_token: "local-demo",
-          expires_in: 3600,
-        });
-        return;
-      }
-      if (req.url === routes.create || req.url === routes.agreementCreate) {
-        const paymentId = `DEMO_${randomUUID()}`;
-        const redirectUrl = `${origin}/checkout?paymentId=${paymentId}`;
-        payments.set(paymentId, {
-          amount: body.amount,
-          merchantInvoiceNumber: body.merchantInvoiceNumber,
-          status: "Initiated",
-        });
-        send(res, 200, {
-          statusCode: "0000",
-          paymentID: paymentId,
-          bkashURL: redirectUrl,
-          amount: body.amount,
-          merchantInvoiceNumber: body.merchantInvoiceNumber,
-          callbackURL: body.callbackURL,
-        });
-        return;
-      }
-      if (
-        ![routes.execute, routes.query, routes.agreementExecute].includes(
-          req.url,
-        )
-      ) {
-        send(res, 404, { statusCode: "DEMO_ROUTE" });
-        return;
-      }
-      const paymentId = body.paymentID ?? body.paymentId;
-      const payment = payments.get(paymentId);
-      if (!payment) {
-        send(res, 404, { statusCode: "DEMO_PAYMENT" });
-        return;
-      }
-      if (req.url !== routes.query) {
-        if (payment.status !== "Approved" && payment.status !== "Completed") {
-          send(res, 409, {
-            statusCode: "DEMO_UNPAID",
-            statusMessage: "Demo checkout was not approved",
-          });
-          return;
-        }
-        payment.status = "Completed";
-        payment.trxID ??= `TXN_${randomUUID()}`;
-      }
-      send(res, 200, {
-        statusCode: "0000",
-        paymentID: paymentId,
-        transactionStatus: payment.status,
-        trxID: payment.trxID,
-        amount: payment.amount,
-        currency: "BDT",
-        merchantInvoiceNumber: payment.merchantInvoiceNumber,
-      });
-    } catch {
-      send(res, 400, { statusCode: "DEMO_REQUEST" });
-    }
-  }).listen(0, "127.0.0.1");
-  await once(server, "listening");
-  const client = new BkashServer({
+  const simulator = await startBkashSimulator({
     apiVersion,
-    baseUrl: `http://127.0.0.1:${server.address().port}`,
-    appKey: "demo",
-    appSecret: "demo",
-    username: "demo",
-    password: "demo",
+    checkoutUrl: (paymentId) => `${origin}/checkout?paymentId=${paymentId}`,
   });
-
+  const client = new BkashServer({
+    apiVersion, baseUrl: simulator.baseUrl, appKey: "demo", appSecret: "demo",
+    username: "demo", password: "demo",
+  });
   return {
-    operations: checkoutOperations(client, client.sessionStore, origin, {
-      localRedirect: true,
-    }),
-    chooseOutcome(paymentId, decision) {
-      const payment = payments.get(paymentId);
-      if (!payment || payment.status !== "Initiated")
-        throw new Error("Unknown or finalized demo payment");
-      payment.status = {
-        approve: "Approved",
-        decline: "Failed",
-        cancel: "Cancelled",
-      }[decision];
-    },
+    operations: checkoutOperations(client, client.sessionStore, origin, { localRedirect: true }),
+    chooseOutcome: simulator.chooseOutcome,
   };
 }

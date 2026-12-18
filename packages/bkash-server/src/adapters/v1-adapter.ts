@@ -8,7 +8,7 @@ import type {
   RefundStatusResult,
 } from '../types.js';
 import type { BkashVersionAdapter, GrantTokenResponse } from './adapter.interface.js';
-import { BkashRateLimitError, mapBkashErrorCode } from '../errors.js';
+import { BkashError, BkashRateLimitError, mapBkashErrorCode } from '../errors.js';
 import { formatAmount } from '../utils/sanitizer.js';
 
 export interface V1AdapterConfig {
@@ -104,12 +104,19 @@ export class V1Adapter implements BkashVersionAdapter {
   }
 
   public async grantToken(): Promise<GrantTokenResponse> {
-    const endpoint = '/tokenized/checkout/token/grant';
+    return this.requestToken('grant');
+  }
+
+  public async refreshToken(refreshToken?: string): Promise<GrantTokenResponse> {
+    return refreshToken ? this.requestToken('refresh', refreshToken) : this.grantToken();
+  }
+
+  private async requestToken(operation: 'grant' | 'refresh', refreshToken?: string): Promise<GrantTokenResponse> {
     const result = await this.request<{
       id_token: string;
       refresh_token?: string;
       expires_in: number | string;
-    }>(endpoint, {
+    }>(`/tokenized/checkout/token/${operation}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -120,19 +127,15 @@ export class V1Adapter implements BkashVersionAdapter {
       body: {
         app_key: this.config.appKey,
         app_secret: this.config.appSecret,
+        ...(refreshToken ? { refresh_token: refreshToken } : {}),
       },
     });
 
     return {
       idToken: result.id_token,
-      refreshToken: result.refresh_token,
+      refreshToken: result.refresh_token || refreshToken,
       expiresIn: Number(result.expires_in) || 3600,
     };
-  }
-
-  public async refreshToken(): Promise<GrantTokenResponse> {
-    // v1.2.0-beta issues a grant call for refreshed tokens
-    return this.grantToken();
   }
 
   public async createPayment(idToken: string, params: CreatePaymentParams): Promise<CreatePaymentResult> {
@@ -330,13 +333,19 @@ export class V1Adapter implements BkashVersionAdapter {
       },
     });
 
+    if (!result.refundTrxID?.trim() || !result.amount || result.transactionStatus !== 'Completed' ||
+        (result.originalTrxID !== undefined && result.originalTrxID !== params.trxId) ||
+        (result.currency !== undefined && result.currency !== 'BDT')) {
+      throw new BkashError('bKash did not confirm a completed refund for this transaction.', 'BKASH_REFUND_UNCONFIRMED');
+    }
+
     return {
-      refundTrxId: result.refundTrxID || '',
+      refundTrxId: result.refundTrxID,
       originalTrxId: result.originalTrxID || params.trxId,
-      amount: formatAmount(result.amount || '0'),
+      amount: formatAmount(result.amount),
       currency: result.currency ?? 'BDT',
       completedAt: result.completedTime || new Date().toISOString(),
-      transactionStatus: result.transactionStatus || 'Completed',
+      transactionStatus: result.transactionStatus,
       rawResponse: result as unknown as Record<string, unknown>,
     };
   }

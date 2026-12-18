@@ -14,7 +14,7 @@ order: 2
 Use Node.js 22 or later and run the demo bundled with the server package.
 
 ```sh
-npx --yes --package=bkash-server@0.1.3 bkash-demo
+npx --yes --package=bkash-server@0.1.4 bkash-demo
 ```
 
 Open the localhost URL printed in your terminal. The local demo uses the real server SDK against a simulated gateway, keeps payment sessions in memory and requires no provider sandbox credentials, Redis or wallet. Everything resets when you stop the process with Ctrl+C.
@@ -24,7 +24,7 @@ Add `--api-version v2` to run the bKash Tokenized Checkout v2 adapter. The defau
 You can also run the same demo from the GitHub release archive.
 
 ```sh
-npx --yes --package=https://github.com/iamtashanto/Bkash/releases/download/v0.1.3/bkash-server-0.1.3.tgz bkash-demo
+npx --yes --package=https://github.com/iamtashanto/Bkash/releases/download/v0.1.4/bkash-server-0.1.4.tgz bkash-demo
 ```
 
 The default port is 8787. Pass `--port 9000` for a different port, or `--port 0` to pick a free port.
@@ -37,3 +37,34 @@ The default port is 8787. Pass `--port 9000` for a different port, or `--port 0`
 4. Verify the saved reference. Approved payments can return `paid: true` in this simulator; use the result only in local development and tests.
 
 The local demo is loopback-only and does not contact the provider. Use the merchant sandbox and the [going-live guide](../going-live/) for real gateway compatibility.
+
+## Start the simulator in automated tests
+
+Use the fixture directly when your test runner needs to select the outcome and close the server itself.
+
+```ts
+import { BkashServer } from "bkash-server";
+import { startBkashSimulator } from "bkash-server/simulator";
+
+const simulator = await startBkashSimulator({ apiVersion: "v2" });
+try {
+  const client = new BkashServer({
+    apiVersion: "v2",
+    baseUrl: simulator.baseUrl,
+    appKey: "demo",
+    appSecret: "demo",
+    username: "demo",
+    password: "demo",
+  });
+  const expectedOrder = { amount: "125.00", invoiceNumber: "ORDER001", currency: "BDT" as const };
+  const payment = await client.createPayment({
+    ...expectedOrder,
+    callbackUrl: "https://merchant.example.invalid/callback",
+  });
+  simulator.chooseOutcome(payment.paymentId, "approve");
+  const result = await client.executePayment({ paymentId: payment.paymentId, expectedOrder });
+  console.log(result.transactionStatus); // Completed in the simulator
+} finally {
+  await simulator.close();
+}
+```

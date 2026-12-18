@@ -51,7 +51,7 @@ describe('Auto-Reconciliation on 2062 & Timeout', () => {
   });
 
   it('automatically reconciles via queryPayment when execute request times out', async () => {
-    mockServer.simulateTimeoutOnExecuteMs = 300; // longer than 150ms timeout
+    mockServer.simulateTimeoutOnExecuteMs = 1000; // longer than 500ms timeout
 
     const bkash = new BkashServer({
       apiVersion: 'v1.2.0-beta',
@@ -60,7 +60,7 @@ describe('Auto-Reconciliation on 2062 & Timeout', () => {
       username: 'test_user',
       password: 'test_password',
       baseUrl,
-      timeoutMs: 150, // Short timeout for testing
+      timeoutMs: 500, // Leave time for the token grant and reconciliation under CI load.
     });
 
     const result = await bkash.executePayment({

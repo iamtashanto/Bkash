@@ -83,29 +83,29 @@ app.listen(3000, () => console.log("Listening on port 3000"));
 | --- | --- | --- |
 | Tokenized Checkout v1.2.0-beta | Beta | automated tests against a local mock; live sandbox create+query run on 2026-10-27 (execute needs a customer PIN and is NOT TESTED live) |
 | Tokenized Checkout v2 | Experimental | automated tests against a strict mock of the documented paths and fields; NOT TESTED against the live v2 sandbox |
-| Token cache, refresh and lock | Beta | automated tests (concurrency, lease expiry); real Redis tests run in CI |
+| Token cache, refresh and lock | Beta | automated tests for refresh request shape, lease contention and single-flight; real Redis tests run in CI |
 | Amount and invoice verification | Beta | automated tests |
-| Timeout and 2062 reconciliation | Beta | automated tests against a mock |
+| Timeout and 2062 reconciliation | Beta | automated tests for timeouts, connection failures, code 2062, unavailable status queries and mismatched payment references |
 | Web-standard HTTP handler | Beta | automated tests: tampering, allowlist, error mapping |
 | Documented error-code table | Stable | automated tests compare the table with the published codes |
 | Agreements (tokenized, v2) | Experimental | automated tests against a strict mock; NOT TESTED live. Not available with apiVersion v1.2.0-beta. |
-| Refund and refund status | Experimental | automated tests; NOT TESTED live |
+| Refund and refund status | Experimental | strict mock tests for confirmed refunds; rejects missing or mismatched refund records; gateway UAT pending |
 | Search transaction | Beta | automated tests |
 | IPN / webhook (AWS SNS) verification | Experimental | automated tests with generated keys; NOT TESTED with a real bKash notification |
-| Auth & Capture | Planned | Specification not public |
-| Direct Charge / Linked Apps | Planned | Specification not public |
-| Dynamic Charging | Planned | Specification not public |
-| Disbursement, B2B and M2M payouts | Planned | Specification not public |
+| Auth & Capture | Planned | Requires a verified merchant API contract for the supported checkout profile |
+| Direct Charge / Linked Apps | Planned | Requires a verified merchant API contract for the supported checkout profile |
+| Dynamic Charging | Planned | Requires a verified merchant API contract for the supported checkout profile |
+| Disbursement, B2B and M2M payouts | Planned | Requires a verified merchant API contract for the supported checkout profile |
 | React hook and button | Beta | automated tests (React Testing Library) |
 | Vue 3 composable | Beta | automated tests (Vue Test Utils) |
 | Svelte store | Beta | automated tests |
 | Angular service | Beta | automated tests |
-| React Native WebView checkout | Experimental | automated tests (React Native Testing Library); NOT TESTED on a device |
+| React Native WebView checkout | Experimental | automated React component tests and Android emulator WebView callback smoke test; physical device and live gateway tests pending |
 | Express adapter | Beta | tests inside real Express (with and without a body parser): server price used, browser callbackUrl ignored, unknown routes 404 |
 | Next.js route handler | Beta | tests: route handler answers /create with the web-standard Request and Response |
 | Fastify, Hono and Koa adapters | Beta | tests inside real Fastify, Hono and Koa |
 | Remix, SvelteKit and Astro adapters | Beta | tests with the web-standard Request and Response these frameworks pass |
-| Local bKash simulator package | Planned | - |
+| Local bKash simulator and demo | Beta | both API versions tested with approval, decline and cancellation; no merchant account required |
 <!-- status:end -->
 
 ## Known limitations

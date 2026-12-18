@@ -56,7 +56,7 @@ Other bindings (React Native, Vue, Svelte, Angular, vanilla) are in the [client 
 | Vue 3 composable | Beta | automated tests (Vue Test Utils) |
 | Svelte store | Beta | automated tests |
 | Angular service | Beta | automated tests |
-| React Native WebView checkout | Experimental | automated tests (React Native Testing Library); NOT TESTED on a device |
+| React Native WebView checkout | Experimental | automated React component tests and Android emulator WebView callback smoke test; physical device and live gateway tests pending |
 <!-- status:end -->
 
 > **Android back button:** `BkashCheckout` does not handle the hardware back button yet. Confirm with your navigation library before leaving a payment in progress.
