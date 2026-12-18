@@ -146,7 +146,7 @@ function statusRows() {
                     <td class="py-3.5 px-4 sm:px-6 font-semibold text-txt-primary">${escapeHtml(f.name)}</td>
                     <td class="py-3.5 px-4 sm:px-6">${escapeHtml(f.category)}</td>
                     <td class="py-3.5 px-4 sm:px-6"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${STATUS_STYLES[f.status]}">${escapeHtml(f.status)}</span></td>
-                    <td class="py-3.5 px-4 sm:px-6 text-txt-muted text-xs">${escapeHtml(f.description)}<br /><span class="opacity-80">Evidence: ${escapeHtml(f.evidence)}</span></td>
+                    <td class="py-3.5 px-4 sm:px-6 text-txt-muted text-xs">${escapeHtml(f.description)}<br /><span>Evidence: ${escapeHtml(f.evidence)}</span></td>
                   </tr>`,
     )
     .join("\n");
