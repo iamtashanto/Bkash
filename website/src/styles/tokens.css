@@ -110,7 +110,7 @@
    Applied when <html> has the "dark" class
    ========================================================================== */
 html.dark {
-  --color-accent-primary: var(--color-accent-500);
+  --color-accent-primary: var(--color-accent-400);
   --color-accent-hover: var(--color-accent-400);
   --color-accent-subtle: rgba(99, 102, 241, 0.15);
   --color-accent-border: rgba(99, 102, 241, 0.4);
@@ -127,7 +127,7 @@ html.dark {
 
   --color-text-primary: #f8fafc;
   --color-text-secondary: #94a3b8;
-  --color-text-muted: #64748b;
+  --color-text-muted: #a0aec0;
   --color-text-inverse: #0f172a;
 
   --color-success-bg: rgba(6, 78, 59, 0.2);

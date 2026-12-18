@@ -6,7 +6,7 @@
   <body class="min-h-screen flex flex-col bg-surface-base text-txt-primary">
     {{> navbar}}
 
-    <main id="main-content" class="flex-grow">
+    <main tabindex="-1" id="main-content" class="flex-grow">
       <!-- Hero Section -->
       <section
         class="relative overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28 border-b border-border-subtle bg-gradient-to-b from-surface to-surface-base"
@@ -24,6 +24,8 @@
             >
               <span
                 class="block bg-gradient-to-r from-accent-primary to-accent-hover bg-clip-text text-transparent"
+                data-en="bKash Payment SDK"
+                data-bn="বিকাশ পেমেন্ট SDK"
               >
                 bKash Payment SDK
               </span>
@@ -99,13 +101,12 @@
               class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3"
             >
               <a
-                href="{{BASE_PATH}}docs/demo/"
-                class="w-full sm:w-auto px-6 py-3 rounded-xl bg-accent-primary hover:bg-accent-hover text-white text-sm font-semibold shadow-card transition-all focus-visible:ring-2 focus-visible:ring-accent-primary"
+                href="{{BASE_PATH}}assets/demo/index.html"
+                class="w-full sm:w-auto px-6 py-3 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-sm font-semibold shadow-card transition-all focus-visible:ring-2 focus-visible:ring-accent-primary"
               >
                 <span data-en="Try a demo payment" data-bn="ডেমো পেমেন্ট করুন"
                   >Try a demo payment</span
                 >
-                &darr;
               </a>
               <a
                 href="https://github.com/iamtashanto/Bkash"
@@ -114,13 +115,21 @@
                 class="w-full sm:w-auto px-6 py-3 rounded-xl border border-border-strong bg-surface hover:bg-surface-elevated text-txt-primary text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary"
               >
                 <span
-                  data-en="View Source &amp; Roadmap"
-                  data-bn="সোর্স কোড এবং রোডম্যাপ"
-                  >View Source &amp; Roadmap</span
+                  data-en="View source on GitHub"
+                  data-bn="GitHub-এ সোর্স কোড দেখুন"
+                  >View source on GitHub</span
                 >
                 &rarr;
               </a>
             </div>
+            <p
+              class="text-sm text-txt-muted"
+              data-en="The demo runs in your browser without merchant credentials or real funds."
+              data-bn="মার্চেন্ট ক্রেডেনশিয়াল বা আসল টাকা ছাড়াই ব্রাউজারে ডেমো চালান।"
+            >
+              The demo runs in your browser without merchant credentials or real
+              funds.
+            </p>
           </div>
         </div>
       </section>
@@ -242,6 +251,7 @@
           <!-- Inline Accessible SVG Flow Diagram -->
           <div
             class="rounded-2xl border border-border-subtle bg-surface-base p-4 sm:p-8 shadow-card overflow-x-auto"
+            tabindex="0"
           >
             <div class="min-w-[680px] max-w-4xl mx-auto">
               <svg
@@ -534,7 +544,7 @@
             <h2
               class="text-2xl sm:text-3xl font-bold tracking-tight text-txt-primary"
               data-en="JavaScript quickstart"
-              data-bn="১০ লাইনের কুইকস্টার্ট"
+              data-bn="JavaScript দিয়ে শুরু করুন"
             >
               JavaScript quickstart
             </h2>
@@ -543,8 +553,8 @@
               data-en="Start with a Node.js server and a checkout button."
               data-bn="কয়েক সেকেন্ডের মধ্যে শূন্য বয়লারপ্লেট এবং সম্পূর্ণ টাইপস্ক্রিপ্ট অটো-কমপ্লিশন সহ গেটওয়ে সেটআপ করুন।"
             >
-              Setup your payment gateway in seconds with zero boilerplate and
-              full TypeScript autocompletion.
+              Explore server setup and client checkout examples for your
+              framework.
             </p>
           </div>
 
@@ -553,10 +563,13 @@
             <div
               class="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-border-subtle mb-6"
               role="tablist"
+              aria-label="Quickstart framework"
             >
               <button
                 type="button"
                 role="tab"
+                id="framework-tab-express"
+                aria-controls="framework-panel-express"
                 data-framework-tab="express"
                 aria-selected="true"
                 class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors"
@@ -566,6 +579,8 @@
               <button
                 type="button"
                 role="tab"
+                id="framework-tab-next"
+                aria-controls="framework-panel-next"
                 data-framework-tab="next"
                 aria-selected="false"
                 class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors"
@@ -575,6 +590,8 @@
               <button
                 type="button"
                 role="tab"
+                id="framework-tab-react"
+                aria-controls="framework-panel-react"
                 data-framework-tab="react"
                 aria-selected="false"
                 class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors"
@@ -584,6 +601,8 @@
               <button
                 type="button"
                 role="tab"
+                id="framework-tab-react-native"
+                aria-controls="framework-panel-react-native"
                 data-framework-tab="react-native"
                 aria-selected="false"
                 class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors"
@@ -593,33 +612,43 @@
               <button
                 type="button"
                 role="tab"
+                id="framework-tab-vue"
+                aria-controls="framework-panel-vue"
                 data-framework-tab="vue"
                 aria-selected="false"
                 class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-txt-muted hover:text-txt-secondary transition-colors"
               >
                 Vue
                 <span
-                  class="text-[9px] uppercase px-1 py-0.2 rounded bg-surface border border-border-subtle ml-1"
+                  class="text-[9px] uppercase px-1 py-0.5 rounded bg-surface border border-border-subtle ml-1"
                   >Experimental</span
                 >
               </button>
               <button
                 type="button"
                 role="tab"
+                id="framework-tab-angular"
+                aria-controls="framework-panel-angular"
                 data-framework-tab="angular"
                 aria-selected="false"
                 class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-txt-muted hover:text-txt-secondary transition-colors"
               >
                 Angular
                 <span
-                  class="text-[9px] uppercase px-1 py-0.2 rounded bg-surface border border-border-subtle ml-1"
+                  class="text-[9px] uppercase px-1 py-0.5 rounded bg-surface border border-border-subtle ml-1"
                   >Experimental</span
                 >
               </button>
             </div>
 
             <!-- Express Panel -->
-            <div data-framework-panel="express" class="space-y-4">
+            <div
+              role="tabpanel"
+              id="framework-panel-express"
+              aria-labelledby="framework-tab-express"
+              data-framework-panel="express"
+              class="space-y-4"
+            >
               <div
                 class="rounded-xl border border-border-strong bg-surface-code text-white overflow-hidden shadow-card"
               >
@@ -636,7 +665,8 @@
                   </button>
                 </div>
                 <pre
-                  class="p-4 text-xs sm:text-sm font-mono overflow-x-auto text-slate-200"
+                  tabindex="0"
+                  class="p-4 text-xs sm:text-sm font-mono overflow-x-auto bg-surface-code rounded-lg text-slate-200"
                 ><code id="code-express">import express from "express";
 import { BkashServer } from "bkash-server";
 import { createExpressHandler } from "bkash-server/frameworks";
@@ -661,7 +691,13 @@ app.listen(3000);</code></pre>
             </div>
 
             <!-- Next.js Panel -->
-            <div data-framework-panel="next" class="hidden space-y-4">
+            <div
+              role="tabpanel"
+              id="framework-panel-next"
+              aria-labelledby="framework-tab-next"
+              data-framework-panel="next"
+              class="hidden space-y-4"
+            >
               <div
                 class="rounded-xl border border-border-strong bg-surface-code text-white overflow-hidden shadow-card"
               >
@@ -680,7 +716,8 @@ app.listen(3000);</code></pre>
                   </button>
                 </div>
                 <pre
-                  class="p-4 text-xs sm:text-sm font-mono overflow-x-auto text-slate-200"
+                  tabindex="0"
+                  class="p-4 text-xs sm:text-sm font-mono overflow-x-auto bg-surface-code rounded-lg text-slate-200"
                 ><code id="code-next">import { BkashServer } from "bkash-server";
 import { createNextHandler } from "bkash-server/frameworks";
 
@@ -698,7 +735,13 @@ export const { GET, POST } = createNextHandler(bkash, {
             </div>
 
             <!-- React Panel -->
-            <div data-framework-panel="react" class="hidden space-y-4">
+            <div
+              role="tabpanel"
+              id="framework-panel-react"
+              aria-labelledby="framework-tab-react"
+              data-framework-panel="react"
+              class="hidden space-y-4"
+            >
               <div
                 class="rounded-xl border border-border-strong bg-surface-code text-white overflow-hidden shadow-card"
               >
@@ -715,7 +758,8 @@ export const { GET, POST } = createNextHandler(bkash, {
                   </button>
                 </div>
                 <pre
-                  class="p-4 text-xs sm:text-sm font-mono overflow-x-auto text-slate-200"
+                  tabindex="0"
+                  class="p-4 text-xs sm:text-sm font-mono overflow-x-auto bg-surface-code rounded-lg text-slate-200"
                 ><code id="code-react">import { useBkash, BkashButton } from "bkash-client/react";
 
 export function CheckoutPage() {
@@ -733,7 +777,13 @@ export function CheckoutPage() {
             </div>
 
             <!-- React Native Panel -->
-            <div data-framework-panel="react-native" class="hidden space-y-4">
+            <div
+              role="tabpanel"
+              id="framework-panel-react-native"
+              aria-labelledby="framework-tab-react-native"
+              data-framework-panel="react-native"
+              class="hidden space-y-4"
+            >
               <div
                 class="rounded-xl border border-border-strong bg-surface-code text-white overflow-hidden shadow-card"
               >
@@ -750,7 +800,8 @@ export function CheckoutPage() {
                   </button>
                 </div>
                 <pre
-                  class="p-4 text-xs sm:text-sm font-mono overflow-x-auto text-slate-200"
+                  tabindex="0"
+                  class="p-4 text-xs sm:text-sm font-mono overflow-x-auto bg-surface-code rounded-lg text-slate-200"
                 ><code id="code-rn">import { WebView } from "react-native-webview";
 import { BkashCheckout } from "bkash-client/react-native";
 
@@ -770,18 +821,32 @@ export function PaymentScreen({ route, navigation }: any) {
             </div>
 
             <!-- Vue Panel -->
-            <div data-framework-panel="vue" class="hidden space-y-4">
+            <div
+              role="tabpanel"
+              id="framework-panel-vue"
+              aria-labelledby="framework-tab-vue"
+              data-framework-panel="vue"
+              class="hidden space-y-4"
+            >
               <pre
-                class="p-4 text-xs sm:text-sm font-mono overflow-x-auto text-slate-200"
+                tabindex="0"
+                class="p-4 text-xs sm:text-sm font-mono overflow-x-auto bg-surface-code rounded-lg text-slate-200"
               ><code id="code-vue">import { useBkash } from "bkash-client/vue";
 
 const { state, checkout } = useBkash({ createUrl: "/api/bkash/create" });</code></pre>
             </div>
 
             <!-- Angular Panel -->
-            <div data-framework-panel="angular" class="hidden space-y-4">
+            <div
+              role="tabpanel"
+              id="framework-panel-angular"
+              aria-labelledby="framework-tab-angular"
+              data-framework-panel="angular"
+              class="hidden space-y-4"
+            >
               <pre
-                class="p-4 text-xs sm:text-sm font-mono overflow-x-auto text-slate-200"
+                tabindex="0"
+                class="p-4 text-xs sm:text-sm font-mono overflow-x-auto bg-surface-code rounded-lg text-slate-200"
               ><code id="code-angular">import { BkashService } from "bkash-client/angular";
 
 const bkash = new BkashService({ createUrl: "/api/bkash/create" });</code></pre>
@@ -803,11 +868,11 @@ const bkash = new BkashService({ createUrl: "/api/bkash/create" });</code></pre>
             </h2>
             <p
               class="text-sm sm:text-base text-txt-secondary"
-              data-en="How we eliminate the critical traps that cause traditional bKash integrations to fail in production."
-              data-bn="কীভাবে আমরা প্রথাগত বিকাশ ইন্টিগ্রেশনের মারাত্মক ত্রুটিসমূহ দূর করে নির্ভরযোগ্যতা নিশ্চিত করি।"
+              data-en="How the SDK handles token caching, callback checks, and payment reconciliation."
+              data-bn="SDK কীভাবে টোকেন ক্যাশিং, কলব্যাক যাচাই ও পেমেন্ট রিকনসিলিয়েশন পরিচালনা করে।"
             >
-              How we eliminate the critical traps that cause traditional bKash
-              integrations to fail in production.
+              How the SDK handles token caching, callback checks, and payment
+              reconciliation.
             </p>
           </div>
 
@@ -931,7 +996,7 @@ const bkash = new BkashService({ createUrl: "/api/bkash/create" });</code></pre>
           <div
             class="rounded-xl border border-border-subtle bg-surface overflow-hidden shadow-card"
           >
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto" tabindex="0">
               <table class="w-full text-left text-xs sm:text-sm">
                 <thead
                   class="bg-surface-elevated/70 border-b border-border-subtle text-txt-muted uppercase font-semibold text-[10px] tracking-wider"

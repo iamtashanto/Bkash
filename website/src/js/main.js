@@ -1,3 +1,4 @@
+import { initNavigation } from "./navigation.js";
 /**
  * Website Main Entry Point (Vanilla ES Module)
  */
@@ -8,6 +9,7 @@ import { initTabs } from "./tabs.js";
 import { initCopyButtons } from "./copy.js";
 
 document.addEventListener("DOMContentLoaded", () => {
+  initNavigation();
   initTheme();
   initI18n();
   initTabs();

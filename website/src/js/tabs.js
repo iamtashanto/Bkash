@@ -1,64 +1,39 @@
-/**
- * Synchronized Tab Management (Package Managers & Frameworks)
- */
-
 export function initTabs() {
-  // Package Manager Tabs
-  const pmButtons = document.querySelectorAll("[data-pm-tab]");
-  const preferredPm = localStorage.getItem("preferred_pm") || "pnpm";
+  const buttons = [...document.querySelectorAll("[data-framework-tab]")];
+  if (!buttons.length) return;
 
-  function activatePm(pm) {
-    localStorage.setItem("preferred_pm", pm);
-
-    document.querySelectorAll("[data-pm-tab]").forEach((btn) => {
-      const match = btn.getAttribute("data-pm-tab") === pm;
-      btn.setAttribute("aria-selected", match ? "true" : "false");
-      btn.classList.toggle("text-accent-primary", match);
-      btn.classList.toggle("border-b-2", match);
-      btn.classList.toggle("border-accent-primary", match);
-      btn.classList.toggle("text-txt-muted", !match);
-    });
-
-    document.querySelectorAll("[data-pm-panel]").forEach((panel) => {
-      const match = panel.getAttribute("data-pm-panel") === pm;
+  function activate(active) {
+    buttons.forEach((button) => {
+      const match = button === active;
+      button.setAttribute("aria-selected", String(match));
+      button.tabIndex = match ? 0 : -1;
+      button.classList.toggle("bg-accent-subtle", match);
+      button.classList.toggle("text-accent-primary", match);
+      button.classList.toggle("font-semibold", match);
+      button.classList.toggle("text-txt-secondary", !match);
+      const panel = document.getElementById(
+        button.getAttribute("aria-controls"),
+      );
       panel.classList.toggle("hidden", !match);
     });
   }
 
-  pmButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activatePm(btn.getAttribute("data-pm-tab"));
+  buttons.forEach((button, index) => {
+    button.addEventListener("click", () => activate(button));
+    button.addEventListener("keydown", (event) => {
+      const positions = {
+        ArrowLeft: (index + buttons.length - 1) % buttons.length,
+        ArrowRight: (index + 1) % buttons.length,
+        Home: 0,
+        End: buttons.length - 1,
+      };
+      if (!Object.hasOwn(positions, event.key)) return;
+      event.preventDefault();
+      const next = buttons[positions[event.key]];
+      activate(next);
+      next.focus();
     });
   });
 
-  activatePm(preferredPm);
-
-  // Framework Quickstart Tabs
-  const frameworkButtons = document.querySelectorAll("[data-framework-tab]");
-
-  function activateFramework(fw) {
-    frameworkButtons.forEach((btn) => {
-      const match = btn.getAttribute("data-framework-tab") === fw;
-      btn.setAttribute("aria-selected", match ? "true" : "false");
-      btn.classList.toggle("bg-accent-subtle", match);
-      btn.classList.toggle("text-accent-primary", match);
-      btn.classList.toggle("font-semibold", match);
-      btn.classList.toggle("text-txt-secondary", !match);
-    });
-
-    document.querySelectorAll("[data-framework-panel]").forEach((panel) => {
-      const match = panel.getAttribute("data-framework-panel") === fw;
-      panel.classList.toggle("hidden", !match);
-    });
-  }
-
-  frameworkButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activateFramework(btn.getAttribute("data-framework-tab"));
-    });
-  });
-
-  if (frameworkButtons.length > 0) {
-    activateFramework("express");
-  }
+  activate(buttons[0]);
 }

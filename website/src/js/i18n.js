@@ -1,37 +1,33 @@
-/**
- * Internationalization (i18n) — English & Bangla Toggle
- */
+import { readPreference, savePreference } from "./preferences.js";
 
 export function initI18n() {
-  const toggleBtn = document.getElementById("lang-toggle-btn");
-  const savedLang = localStorage.getItem("site_lang") || "en";
+  const button = document.getElementById("lang-toggle-btn");
+  if (!button) return;
 
-  applyLanguage(savedLang);
-
-  if (toggleBtn) {
-    toggleBtn.addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("lang") || "en";
-      const next = current === "en" ? "bn" : "en";
-      localStorage.setItem("site_lang", next);
-      applyLanguage(next);
+  let language = readPreference("site_lang") === "bn" ? "bn" : "en";
+  function apply() {
+    const bangla = language === "bn";
+    document.querySelectorAll("[data-en][data-bn]").forEach((element) => {
+      element.textContent = element.getAttribute(
+        bangla ? "data-bn" : "data-en",
+      );
+      element.lang = language;
     });
+
+    const label = button.querySelector("#lang-label");
+    label.textContent = bangla ? "English" : "বাংলা";
+    label.lang = bangla ? "en" : "bn";
+    button.lang = label.lang;
+    button.setAttribute(
+      "aria-label",
+      bangla ? "Switch to English" : "বাংলায় দেখুন",
+    );
   }
-}
 
-export function applyLanguage(lang) {
-  document.documentElement.setAttribute("lang", lang);
-
-  const langLabel = document.getElementById("lang-label");
-  if (langLabel) {
-    langLabel.textContent = lang === "en" ? "BN" : "EN";
-  }
-
-  // Update elements with data-en and data-bn attributes
-  const translatable = document.querySelectorAll("[data-en][data-bn]");
-  translatable.forEach((el) => {
-    const text = el.getAttribute(`data-${lang}`);
-    if (text) {
-      el.textContent = text;
-    }
+  button.addEventListener("click", () => {
+    language = language === "bn" ? "en" : "bn";
+    apply();
+    savePreference("site_lang", language);
   });
+  apply();
 }

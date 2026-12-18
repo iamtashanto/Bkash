@@ -10,7 +10,7 @@
 {{ROBOTS_META}} {{SOURCE_METADATA}} {{ANALYTICS_TAG}}
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
+<meta property="og:type" content="{{PAGE_TYPE}}" />
 <meta property="og:url" content="{{PAGE_CANONICAL}}" />
 <meta property="og:title" content="{{PAGE_TITLE}}" />
 <meta property="og:description" content="{{PAGE_DESCRIPTION}}" />
@@ -30,26 +30,7 @@
 <meta name="twitter:title" content="{{PAGE_TITLE}}" />
 <meta name="twitter:description" content="{{PAGE_DESCRIPTION}}" />
 
-<!-- Zero-FOUC Theme Initialization Script -->
-<script>
-  (function () {
-    try {
-      var savedTheme = localStorage.getItem("theme");
-      var prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)",
-      ).matches;
-      if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
-        document.documentElement.classList.add("dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-      }
-      var savedLang = localStorage.getItem("site_lang");
-      if (savedLang) {
-        document.documentElement.setAttribute("lang", savedLang);
-      }
-    } catch (e) {}
-  })();
-</script>
+{{THEME_BOOTSTRAP}}
 
 <!-- Compiled Tailwind CSS -->
 <link rel="stylesheet" href="{{BASE_PATH}}css/styles.css" />

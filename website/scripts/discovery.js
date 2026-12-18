@@ -4,6 +4,48 @@ import path from "node:path";
 const name = "bKash Payment SDK";
 const repository = "https://github.com/iamtashanto/Bkash";
 
+function jsonLd(value) {
+  return `<script type="application/ld+json">${JSON.stringify(value).replaceAll("<", "\\u003c")}</script>`;
+}
+
+export const themeBootstrap = `<script>
+  (function () {
+    var theme;
+    try { theme = localStorage.getItem("theme"); } catch {}
+    var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", theme === "dark" || (theme !== "light" && systemDark));
+  })();
+</script>`;
+
+export function docMetadata(siteRoot, canonical, doc) {
+  const crumbs = [
+    { name, item: siteRoot },
+    { name: "Documentation", item: siteRoot + "docs/" },
+  ];
+  if (doc.slug !== "index") crumbs.push({ name: doc.title, item: canonical });
+  return jsonLd({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": doc.slug === "index" ? "CollectionPage" : "TechArticle",
+        url: canonical,
+        headline: doc.title,
+        description: doc.description,
+        inLanguage: "en",
+        isPartOf: { "@type": "WebSite", name, url: siteRoot },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: crumbs.map((crumb, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          ...crumb,
+        })),
+      },
+    ],
+  });
+}
+
 export function sourceMetadata(siteRoot) {
   const sourceCode = {
     "@context": "https://schema.org",
@@ -25,7 +67,7 @@ export function sourceMetadata(siteRoot) {
     runtimePlatform:
       "Node.js for direct integration and the merchant-hosted bridge",
   };
-  return `<script type="application/ld+json">${JSON.stringify(sourceCode).replaceAll("<", "\\u003c")}</script>`;
+  return jsonLd(sourceCode);
 }
 
 export function analyticsTag(indexable, basePath) {
@@ -46,8 +88,14 @@ export function writeLlmIndex(distDir, siteRoot, docs) {
     "",
     "> Unofficial SDKs for hosted checkout in Bangladesh. Direct JavaScript and TypeScript integration, plus private-bridge clients for Python, Django, FastAPI, PHP, Laravel, Go and Rust.",
     "",
-    `- [Source code](${repository})`,
+    "## Documentation",
+    "",
     ...entries,
+    "",
+    "## Source and validation",
+    "",
+    `- [Source code](${repository}): Open-source SDK implementation.`,
+    `- [Browser checkout demo](${siteRoot}assets/demo/index.html): Local simulation with approve, decline and cancel outcomes. No merchant credentials or real funds.`,
     "",
   ].join("\n");
   fs.writeFileSync(path.join(distDir, "llms.txt"), text);

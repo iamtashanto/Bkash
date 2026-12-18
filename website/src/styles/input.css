@@ -98,3 +98,48 @@
   min-height: 3.25rem;
   text-decoration: none;
 }
+
+:root {
+  color-scheme: light;
+  scroll-padding-top: 5rem;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 3px;
+}
+
+[aria-label="Documentation"] > .sticky,
+[aria-label="On this page"] > .sticky {
+  top: 5rem;
+  max-height: calc(100dvh - 6rem);
+  overflow: auto;
+}
+
+.docs-prose {
+  overflow-wrap: anywhere;
+}
+
+.docs-prose pre {
+  overflow-wrap: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.scroll-smooth {
+    scroll-behavior: auto;
+  }
+
+  header,
+  header * {
+    transition: none !important;
+  }
+}
+
+#mobile-menu {
+  max-height: calc(100dvh - 4rem);
+  overflow-y: auto;
+}

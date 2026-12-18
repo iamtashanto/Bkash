@@ -1,4 +1,10 @@
-import { analyticsTag, sourceMetadata, writeLlmIndex } from "./discovery.js";
+import {
+  analyticsTag,
+  docMetadata,
+  sourceMetadata,
+  themeBootstrap,
+  writeLlmIndex,
+} from "./discovery.js";
 /**
  * Static Site Builder for bkash-server & bkash-client Website
  *
@@ -80,12 +86,20 @@ function renderTemplate(content, metadata = {}) {
       ? '<meta name="robots" content="index, follow">'
       : '<meta name="robots" content="noindex, nofollow">';
 
+  const siteRoot = SITE_URL + BASE_PATH;
+  const canonical = siteRoot + (metadata.path || "");
   const defaults = {
     SITE_URL,
     BASE_PATH,
     ROBOTS_META: robotsMeta,
-    SOURCE_METADATA:
-      metadata.path === "" ? sourceMetadata(SITE_URL + BASE_PATH) : "",
+    SOURCE_METADATA: metadata.doc
+      ? docMetadata(siteRoot, canonical, metadata.doc)
+      : metadata.path === ""
+        ? sourceMetadata(siteRoot)
+        : "",
+    THEME_BOOTSTRAP: themeBootstrap,
+    PAGE_TYPE:
+      metadata.doc && metadata.doc.slug !== "index" ? "article" : "website",
     ANALYTICS_TAG:
       metadata.path === "404.html"
         ? ""
@@ -95,14 +109,16 @@ function renderTemplate(content, metadata = {}) {
     PAGE_DESCRIPTION:
       metadata.description ||
       "Zero-dependency bKash payment SDK with token caching and multi-framework client bindings.",
-    PAGE_CANONICAL: `${SITE_URL}${BASE_PATH}${metadata.path ? metadata.path.replace(/^\/+/, "") : ""}`,
+    PAGE_CANONICAL: canonical,
   };
 
   const merged = { ...defaults, ...metadata };
 
-  for (const [key, val] of Object.entries(merged)) {
+  for (const [key, val] of Object.entries(merged).filter(
+    ([, value]) => typeof value === "string",
+  )) {
     const regex = new RegExp(`\\{\\{${key}\\}\\}`, "g");
-    result = result.replace(regex, val);
+    result = result.replace(regex, () => val);
   }
 
   return result;
@@ -158,7 +174,7 @@ function statusRows() {
 }
 
 function statusTableHtml() {
-  return `<div class="overflow-x-auto"><table><thead><tr><th>Feature</th><th>Package</th><th>Status</th><th>Evidence</th></tr></thead><tbody>${statusData.features
+  return `<div class="overflow-x-auto" tabindex="0"><table><thead><tr><th>Feature</th><th>Package</th><th>Status</th><th>Evidence</th></tr></thead><tbody>${statusData.features
     .map(
       (f) =>
         `<tr><td>${escapeHtml(f.name)}</td><td><code>${escapeHtml(f.package)}</code></td><td><span class="status-pill status-${f.status}">${escapeHtml(f.status)}</span></td><td>${escapeHtml(f.evidence)}</td></tr>`,
@@ -167,7 +183,7 @@ function statusTableHtml() {
 }
 
 function errorTableHtml() {
-  return `<div class="overflow-x-auto"><table><thead><tr><th>Code</th><th>Meaning (bKash)</th></tr></thead><tbody>${Object.entries(
+  return `<div class="overflow-x-auto" tabindex="0"><table><thead><tr><th>Code</th><th>Meaning (bKash)</th></tr></thead><tbody>${Object.entries(
     errorCodes,
   )
     .map(
@@ -204,6 +220,8 @@ const slugify = (t) => {
 function renderMarkdown(body) {
   const toc = [];
   const renderer = new marked.Renderer();
+  renderer.checkbox = ({ checked }) =>
+    `<span aria-hidden="true">${checked ? "☑" : "☐"}</span><span class="sr-only">${checked ? "Complete" : "To do"}: </span> `;
   renderer.heading = function ({ tokens, depth }) {
     const text = this.parser.parseInline(tokens);
     const id = slugify(text);
@@ -213,11 +231,11 @@ function renderMarkdown(body) {
   };
   const baseTable = renderer.table.bind(renderer);
   renderer.table = function (token) {
-    return `<div class="overflow-x-auto">${baseTable(token)}</div>`;
+    return `<div class="overflow-x-auto" tabindex="0">${baseTable(token)}</div>`;
   };
   renderer.code = function ({ text, lang }) {
     const cls = lang ? ` class="language-${escapeHtml(lang)}"` : "";
-    return `<pre class="code-block"><code${cls}>${escapeHtml(text)}</code></pre>\n`;
+    return `<pre class="code-block" tabindex="0"><code${cls}>${escapeHtml(text)}</code></pre>\n`;
   };
   const expanded = body
     .replace("{{STATUS_TABLE}}", "@@STATUS_TABLE@@")
@@ -266,13 +284,17 @@ function docsLayout(doc, docs, rendered) {
           .join("")}</ul></div>`,
     )
     .join("");
-  const toc = rendered.toc.length
-    ? `<nav aria-label="On this page" class="hidden xl:block w-56 shrink-0"><div class="sticky top-24 text-sm"><p class="text-xs font-semibold uppercase tracking-wide text-txt-muted mb-2">On this page</p><ul class="space-y-1">${rendered.toc
-        .map(
-          (t) =>
-            `<li class="${t.depth === 3 ? "pl-3" : ""}"><a class="text-txt-secondary hover:text-txt-primary" href="#${t.id}">${t.text}</a></li>`,
-        )
-        .join("")}</ul></div></nav>`
+  const tocLinks = rendered.toc
+    .map(
+      (heading) =>
+        `<li class="${heading.depth === 3 ? "pl-3" : ""}"><a class="block py-1 text-txt-secondary hover:text-txt-primary" href="#${heading.id}">${heading.text}</a></li>`,
+    )
+    .join("");
+  const toc = tocLinks
+    ? `<nav aria-label="On this page" class="hidden xl:block w-56 shrink-0"><div class="sticky text-sm"><p class="text-xs font-semibold uppercase tracking-wide text-txt-muted mb-2">On this page</p><ul>${tocLinks}</ul></div></nav>`
+    : "";
+  const mobileToc = tocLinks
+    ? `<details class="xl:hidden mb-6 rounded-lg border border-border-subtle p-3"><summary class="cursor-pointer text-sm font-semibold">On this page</summary><ul class="mt-2 text-sm">${tocLinks}</ul></details>`
     : "";
   return `<!doctype html>
 <html lang="en">
@@ -284,9 +306,10 @@ function docsLayout(doc, docs, rendered) {
     {{> navbar}}
     <div class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex gap-8">
       <aside class="hidden lg:block w-60 shrink-0" aria-label="Documentation"><div class="sticky top-24">${nav}</div></aside>
-      <main id="main-content" class="min-w-0 flex-1">
+      <main id="main-content" class="min-w-0 flex-1" tabindex="-1">
         <details class="lg:hidden mb-6 rounded-lg border border-border-subtle p-3"><summary class="cursor-pointer text-sm font-semibold">Documentation menu</summary><div class="mt-3">${nav}</div></details>
-        <article class="docs-prose">${rendered.html}</article>
+        ${mobileToc}
+      <article class="docs-prose" lang="en">${rendered.html}</article>
         <p class="mt-10 text-xs text-txt-muted">Found a mistake? <a class="underline" href="https://github.com/iamtashanto/Bkash/edit/main/website/docs/${doc.slug}.md">Edit this page on GitHub</a>. Unofficial community project, not affiliated with bKash Limited.</p>
       </main>
       ${toc}
@@ -302,6 +325,7 @@ function buildDocs() {
   for (const doc of docs) {
     const rendered = renderMarkdown(doc.body);
     const page = renderTemplate(docsLayout(doc, docs, rendered), {
+      doc,
       title: doc.title,
       description: doc.description,
       path: doc.slug === "index" ? "docs/" : `docs/${doc.slug}/`,
@@ -414,7 +438,21 @@ function buildAll() {
   const demoOutput = path.join(distDir, "assets", "demo");
   fs.mkdirSync(demoOutput, { recursive: true });
   for (const asset of ["index.html", "app.js", "style.css"]) {
-    fs.copyFileSync(path.join(demoAssets, asset), path.join(demoOutput, asset));
+    if (asset === "index.html") {
+      const demo = fs.readFileSync(path.join(demoAssets, asset), "utf8");
+      const theme =
+        themeBootstrap +
+        "<style>:root:not(.dark){color-scheme:light}:root.dark{color-scheme:dark}</style>";
+      fs.writeFileSync(
+        path.join(demoOutput, asset),
+        demo.replace("<title>", theme + "<title>"),
+      );
+    } else {
+      fs.copyFileSync(
+        path.join(demoAssets, asset),
+        path.join(demoOutput, asset),
+      );
+    }
   }
   const docs = buildDocs();
   generateRobots();
