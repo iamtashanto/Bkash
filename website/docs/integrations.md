@@ -17,7 +17,7 @@ Use the TypeScript SDK directly from Node.js. Python, Django, FastAPI, PHP, Lara
 | [FastAPI](https://github.com/iamtashanto/bkash-fastapi) | Private bridge |
 | [PHP](https://github.com/iamtashanto/bkash-php) | Private bridge |
 | [Laravel](https://github.com/iamtashanto/bkash-laravel) | Private bridge |
-| [Go](https://github.com/iamtashanto/bkash-go) | Private bridge |
+| [Go SDK](https://github.com/iamtashanto/bkash-go) | Private bridge |
 | [Rust](https://github.com/iamtashanto/bkash-rust) | Private bridge |
 
 ## Gateway API versions
