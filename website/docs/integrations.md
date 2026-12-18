@@ -31,17 +31,18 @@ The bridge HTTP routes use `/v1` regardless of the gateway version. See the [fea
 
 ## Run the payment bridge
 
-Prepare a current Node.js LTS runtime, the pnpm version specified in the repository and a Redis instance. Run one bridge per merchant configuration and gateway version. Keep Redis on a private network with authentication and TLS when it crosses hosts.
+Prepare a current Node.js LTS runtime and a Redis instance. Run one bridge per merchant configuration and gateway version. Keep Redis on a private network with authentication and TLS when it crosses hosts.
+
+From your bridge deployment directory, install the published server package and Redis client.
 
 ```sh
-git clone https://github.com/iamtashanto/Bkash.git
-cd Bkash
-pnpm install --frozen-lockfile
-pnpm --filter bkash-server build
-cp packages/bkash-server/bridge/env.example .env.bridge
+npm install bkash-server@0.1.2 ioredis@5
+cp node_modules/bkash-server/bridge/env.example .env.bridge
 # Fill .env.bridge with the merchant settings below.
-node --env-file=.env.bridge packages/bkash-server/bridge/start.mjs
+node --env-file=.env.bridge node_modules/bkash-server/bridge/start.mjs
 ```
+
+You can also build it from the [source repository](https://github.com/iamtashanto/Bkash). Install the workspace dependencies with `pnpm install --frozen-lockfile`, then run `pnpm --filter bkash-server build`. The entry point and example configuration are in `packages/bkash-server/bridge/`.
 
 Create `.env.bridge` locally or supply the following settings through your process manager.
 
