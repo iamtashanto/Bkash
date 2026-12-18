@@ -73,7 +73,8 @@ jobs:
         run: pnpm --filter bkash-website check:links
 
       - name: Audit Performance & A11y (Lighthouse CI)
-        run: npx @lhci/cli@0.14.x autorun --config=./website/lighthouserc.json
+        working-directory: website
+        run: npx @lhci/cli@0.14.x autorun --config=./lighthouserc.json
         continue-on-error: true # Non-blocking on initial PRs, reported in job step
 
       - name: Upload Pages Artifact
